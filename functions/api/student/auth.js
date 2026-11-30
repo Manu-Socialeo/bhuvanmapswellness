@@ -972,6 +972,41 @@ async function handleLogout(request, env) {
 
 // ── update-profile ─────────────────────────────────────────────────
 
+async function ensureStudentProfilesTable(env) {
+  try {
+    if (!env?.DB) return;
+    await env.DB.prepare(`
+      CREATE TABLE IF NOT EXISTS student_profiles (
+        user_id         TEXT PRIMARY KEY CHECK(length(user_id) <= 60),
+        full_name       TEXT CHECK(full_name IS NULL OR length(full_name) <= 100),
+        gender          TEXT CHECK(gender IS NULL OR length(gender) <= 30),
+        dob             TEXT CHECK(dob IS NULL OR length(dob) <= 40),
+        height          TEXT CHECK(height IS NULL OR length(height) <= 30),
+        weight          TEXT CHECK(weight IS NULL OR length(weight) <= 30),
+        max_heart_rate  TEXT CHECK(max_heart_rate IS NULL OR length(max_heart_rate) <= 30),
+        weight_logs     TEXT,
+        preferences     TEXT,
+        updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `).run();
+  } catch (err) {
+    console.warn("ensureStudentProfilesTable warning (non-fatal):", err);
+  }
+}
+
+async function getStudentProfile(env, userId) {
+  try {
+    if (!env?.DB || !userId) return null;
+    const profile = await env.DB.prepare(
+      "SELECT * FROM student_profiles WHERE user_id = ? LIMIT 1"
+    ).bind(userId).first();
+    return profile;
+  } catch (err) {
+    await ensureStudentProfilesTable(env);
+    return null;
+  }
+}
+
 async function handleUpdateProfile(request, env) {
   const user = await resolveSession(request, env);
   if (!user) {
@@ -984,9 +1019,40 @@ async function handleUpdateProfile(request, env) {
   }
 
   const body = await request.json().catch(() => ({}));
+
+  // Strict Identity Protection Rule:
+  // 1. Email address is the permanent student login identifier and cannot be altered
+  if (body.email !== undefined) {
+    const proposedEmail = String(body.email || "").trim().toLowerCase();
+    if (proposedEmail && proposedEmail !== user.email.toLowerCase()) {
+      return jsonResponse(
+        { success: false, error: "Email address is your permanent login identifier and cannot be modified." },
+        400,
+        {},
+        request
+      );
+    }
+  }
+
+  // 2. Phone / WhatsApp number is verified on registration and cannot be altered from the portal
+  if (body.whatsapp !== undefined || body.phone !== undefined) {
+    const proposedPhone = String(body.whatsapp || body.phone || "").trim();
+    const currentPhone = String(user.whatsapp || "").trim();
+    if (proposedPhone && currentPhone && proposedPhone !== currentPhone) {
+      return jsonResponse(
+        { success: false, error: "Phone number is a verified credential and cannot be changed from the student portal. Please contact the studio administration." },
+        400,
+        {},
+        request
+      );
+    }
+  }
+
   const setClauses = [];
   const values = [];
 
+  // Full Name: fully editable
+  let updatedFullName = user.full_name;
   if (body.full_name !== undefined) {
     const fullName = String(body.full_name || "").trim();
     if (fullName.length < 2 || fullName.length > 100 || containsXss(fullName)) {
@@ -999,22 +1065,10 @@ async function handleUpdateProfile(request, env) {
     }
     setClauses.push("full_name = ?");
     values.push(fullName);
+    updatedFullName = fullName;
   }
 
-  if (body.whatsapp !== undefined) {
-    const whatsapp = String(body.whatsapp || "").trim();
-    if (whatsapp.length < 7 || whatsapp.length > 30 || containsXss(whatsapp)) {
-      return jsonResponse(
-        { success: false, error: "A valid WhatsApp number is required." },
-        400,
-        {},
-        request
-      );
-    }
-    setClauses.push("whatsapp = ?");
-    values.push(whatsapp);
-  }
-
+  // Avatar URL: fully editable
   if (body.avatar_url !== undefined) {
     const avatar = body.avatar_url ? String(body.avatar_url).trim() : null;
     if (avatar && avatar.length > 500) {
@@ -1038,17 +1092,63 @@ async function handleUpdateProfile(request, env) {
       .run();
   }
 
-  // Update physical & health attributes in student registrations table
-  if (body.gender || body.weight || body.age || body.dob || body.height || body.max_heart_rate) {
+  // Persist additional student health attributes, metrics & preferences to student_profiles
+  await ensureStudentProfilesTable(env);
+  const gender = body.gender !== undefined ? String(body.gender || "").slice(0, 30) : null;
+  const dob = body.dob !== undefined ? String(body.dob || "").slice(0, 40) : null;
+  const height = body.height !== undefined ? String(body.height || "").slice(0, 30) : null;
+  const weight = body.weight !== undefined ? String(body.weight || "").slice(0, 30) : null;
+  const maxHeartRate = body.max_heart_rate !== undefined ? String(body.max_heart_rate || "").slice(0, 30) : null;
+  const weightLogs = body.weight_logs !== undefined ? (typeof body.weight_logs === 'object' ? JSON.stringify(body.weight_logs) : String(body.weight_logs)) : null;
+  const preferences = body.preferences !== undefined ? (typeof body.preferences === 'object' ? JSON.stringify(body.preferences) : String(body.preferences)) : null;
+
+  try {
+    await env.DB.prepare(`
+      INSERT INTO student_profiles (user_id, full_name, gender, dob, height, weight, max_heart_rate, weight_logs, preferences, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(user_id) DO UPDATE SET
+        full_name = COALESCE(excluded.full_name, student_profiles.full_name),
+        gender = COALESCE(excluded.gender, student_profiles.gender),
+        dob = COALESCE(excluded.dob, student_profiles.dob),
+        height = COALESCE(excluded.height, student_profiles.height),
+        weight = COALESCE(excluded.weight, student_profiles.weight),
+        max_heart_rate = COALESCE(excluded.max_heart_rate, student_profiles.max_heart_rate),
+        weight_logs = COALESCE(excluded.weight_logs, student_profiles.weight_logs),
+        preferences = COALESCE(excluded.preferences, student_profiles.preferences),
+        updated_at = CURRENT_TIMESTAMP
+    `)
+      .bind(
+        user.id,
+        body.full_name !== undefined ? updatedFullName : null,
+        gender,
+        dob,
+        height,
+        weight,
+        maxHeartRate,
+        weightLogs,
+        preferences
+      )
+      .run();
+  } catch (err) {
+    console.warn("student_profiles upsert error:", err);
+  }
+
+  // Sync full_name, gender, weight to registrations for consistent directory reporting
+  if (body.full_name || body.gender || body.weight) {
     try {
       await env.DB.prepare(
         `UPDATE registrations 
-         SET gender = COALESCE(?, gender),
-             weight = COALESCE(?, weight),
-             age = COALESCE(?, age)
+         SET full_name = COALESCE(?, full_name),
+             gender = COALESCE(?, gender),
+             weight = COALESCE(?, weight)
          WHERE lower(email) = lower(?)`
       )
-        .bind(body.gender || null, body.weight || null, body.age || null, user.email)
+        .bind(
+          body.full_name || null,
+          gender,
+          weight ? parseFloat(weight) || null : null,
+          user.email
+        )
         .run();
     } catch {}
   }
@@ -1056,7 +1156,17 @@ async function handleUpdateProfile(request, env) {
   await lmsAudit(env, user.id, "student", "PROFILE_UPDATED", "users", user.id, null, getClientIp(request));
 
   return jsonResponse(
-    { success: true, message: "Profile updated." },
+    {
+      success: true,
+      message: "Profile updated successfully.",
+      user: {
+        id: user.id,
+        email: user.email,
+        full_name: updatedFullName,
+        whatsapp: user.whatsapp,
+        avatar_url: body.avatar_url !== undefined ? body.avatar_url : user.avatar_url
+      }
+    },
     200,
     {},
     request
@@ -1076,6 +1186,9 @@ async function handleMe(request, env) {
       request
     );
   }
+
+  // Load custom student profile attributes from D1
+  const profile = await getStudentProfile(env, user.id);
 
   let reg = null;
   try {
@@ -1101,23 +1214,42 @@ async function handleMe(request, env) {
     completedCount = stats?.cnt || 0;
   } catch {}
 
+  let parsedWeightLogs = null;
+  if (profile?.weight_logs) {
+    try {
+      parsedWeightLogs = JSON.parse(profile.weight_logs);
+    } catch {}
+  }
+
+  let parsedPreferences = null;
+  if (profile?.preferences) {
+    try {
+      parsedPreferences = JSON.parse(profile.preferences);
+    } catch {}
+  }
+
+  // Derive initial friendly full name if not set
+  const initialName = profile?.full_name || user.full_name || (user.email ? user.email.split("@")[0].replace(/[._-]/g, " ").replace(/\b\w/g, l => l.toUpperCase()) : "Student");
+
   return jsonResponse(
     {
       authenticated: true,
       user: {
         id: user.id,
         email: user.email,
-        full_name: user.full_name,
-        whatsapp: user.whatsapp,
+        full_name: initialName,
+        whatsapp: user.whatsapp || reg?.whatsapp || "",
         role: user.role,
-        avatar_url: user.avatar_url,
-        gender: reg?.gender || "Female",
-        date_of_birth: reg?.age ? `${reg.age} years` : "22 May 1995",
-        height: "172 cm",
-        weight: reg?.weight ? `${reg.weight} kg` : "62 kg",
-        max_heart_rate: "195 bpm",
+        avatar_url: user.avatar_url || "",
+        gender: profile?.gender || reg?.gender || "Not specified",
+        date_of_birth: profile?.dob || (reg?.age ? `${reg.age} years` : "Not specified"),
+        height: profile?.height || "Not specified",
+        weight: profile?.weight || (reg?.weight ? `${reg.weight} kg` : "Not specified"),
+        max_heart_rate: profile?.max_heart_rate || "Not specified",
         experience_level: reg?.experience_level || "Beginner",
         plan_name: reg?.plan_name || "Mysore Ashtanga Immersion",
+        weight_logs: parsedWeightLogs,
+        preferences: parsedPreferences,
         completed_lessons: completedCount,
         created_at: user.created_at,
       },

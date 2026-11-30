@@ -217,3 +217,25 @@ CREATE INDEX IF NOT EXISTS idx_lms_audit_actor
 
 CREATE INDEX IF NOT EXISTS idx_lms_audit_action
   ON lms_audit_log(action, created_at DESC);
+
+-- --------------------------------------------------------------------
+-- 10. Student Profiles & Health Attributes
+-- Stores per-student editable attributes, metrics, and weight logs.
+-- --------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS student_profiles (
+  user_id         TEXT PRIMARY KEY CHECK(length(user_id) <= 60),
+  full_name       TEXT CHECK(full_name IS NULL OR length(full_name) <= 100),
+  gender          TEXT CHECK(gender IS NULL OR length(gender) <= 30),
+  dob             TEXT CHECK(dob IS NULL OR length(dob) <= 40),
+  height          TEXT CHECK(height IS NULL OR length(height) <= 30),
+  weight          TEXT CHECK(weight IS NULL OR length(weight) <= 30),
+  max_heart_rate  TEXT CHECK(max_heart_rate IS NULL OR length(max_heart_rate) <= 30),
+  weight_logs     TEXT,
+  preferences     TEXT,
+  updated_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_profiles_user
+  ON student_profiles(user_id);
+

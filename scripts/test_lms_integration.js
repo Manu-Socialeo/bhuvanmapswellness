@@ -557,6 +557,65 @@ async function runLmsIntegrationSuite() {
   assert(meRes.status === 200 && meData.authenticated, "GET /api/student/auth?action=me returns authenticated profile");
   assert(meData.user.email === "aarav.sharma@example.com", "Resolved student profile matches session owner");
 
+  // 4f. Test Profile Identity Protection Rules (Cannot modify email or phone, can modify name & metrics)
+  const tamperEmailReq = new Request("https://www.bhuvanmapswellness.com/api/student/auth?action=update-profile", {
+    method: "POST",
+    headers: {
+      "Cookie": `student_session=${encodeURIComponent(rawSessionId)}`,
+      "Content-Type": "application/json",
+      "Origin": "https://www.bhuvanmapswellness.com",
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    body: JSON.stringify({ email: "hacker@evil.com" })
+  });
+  const tamperEmailRes = await studentAuthPost({ request: tamperEmailReq, env: mockEnv });
+  assert(tamperEmailRes.status === 400, "Student API strictly rejects changing email address with HTTP 400");
+
+  const tamperPhoneReq = new Request("https://www.bhuvanmapswellness.com/api/student/auth?action=update-profile", {
+    method: "POST",
+    headers: {
+      "Cookie": `student_session=${encodeURIComponent(rawSessionId)}`,
+      "Content-Type": "application/json",
+      "Origin": "https://www.bhuvanmapswellness.com",
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    body: JSON.stringify({ whatsapp: "+19999999999" })
+  });
+  const tamperPhoneRes = await studentAuthPost({ request: tamperPhoneReq, env: mockEnv });
+  assert(tamperPhoneRes.status === 400, "Student API strictly rejects changing phone number with HTTP 400");
+
+  // Student updates allowed fields: Full Name, Gender, DOB, Height, Weight, Max Heart Rate
+  const updateProfileReq = new Request("https://www.bhuvanmapswellness.com/api/student/auth?action=update-profile", {
+    method: "POST",
+    headers: {
+      "Cookie": `student_session=${encodeURIComponent(rawSessionId)}`,
+      "Content-Type": "application/json",
+      "Origin": "https://www.bhuvanmapswellness.com",
+      "X-Requested-With": "XMLHttpRequest"
+    },
+    body: JSON.stringify({
+      full_name: "Aarav S. Sharma",
+      gender: "Male",
+      dob: "14 April 1994",
+      height: "180 cm",
+      weight: "74 kg",
+      max_heart_rate: "185 bpm",
+      weight_logs: [{ date: "Today", weight: "74 kg", change: "+0.5 kg", time: "07:30" }]
+    })
+  });
+  const updateProfileRes = await studentAuthPost({ request: updateProfileReq, env: mockEnv });
+  const updateProfileData = await updateProfileRes.json();
+  assert(updateProfileRes.status === 200 && updateProfileData.success, "Student successfully updates allowed name and health metrics");
+
+  // Verify updated attributes via GET /api/student/auth?action=me
+  const verifyMeRes = await studentAuthGet({ request: meReq, env: mockEnv });
+  const verifyMeData = await verifyMeRes.json();
+  assert(verifyMeData.user.full_name === "Aarav S. Sharma", "Updated full name persists in authenticated profile");
+  assert(verifyMeData.user.gender === "Male", "Updated gender persists in authenticated profile");
+  assert(verifyMeData.user.height === "180 cm", "Updated height persists in authenticated profile");
+  assert(verifyMeData.user.weight === "74 kg", "Updated weight persists in authenticated profile");
+  assert(verifyMeData.user.weight_logs?.length === 1, "Updated weight logs persist in authenticated profile");
+
   // -------------------------------------------------------------------------
   // 5. STUDENT DASHBOARD, PROGRAMMES CATALOG & LIVE SESSIONS
   // -------------------------------------------------------------------------

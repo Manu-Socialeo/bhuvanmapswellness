@@ -365,6 +365,7 @@
           React.createElement('line', { x1: 12, y1: 5, x2: 12, y2: 19 }),
           React.createElement('line', { x1: 5, y1: 12, x2: 19, y2: 12 })
         ),
+        edit: React.createElement('path', { d: 'M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z' }),
         heart: React.createElement('path', { d: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' }),
         heartFilled: React.createElement('path', { d: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z', fill: '#EF4444', stroke: '#EF4444' }),
         music: React.createElement('g', null,
@@ -698,11 +699,11 @@
                 },
                   user?.avatar_url
                     ? React.createElement('img', { src: user.avatar_url, alt: user.full_name, className: 'w-full h-full object-cover' })
-                    : (user?.full_name?.charAt(0)?.toUpperCase() || 'M')
+                    : (user?.full_name?.charAt(0)?.toUpperCase() || (user?.email ? user.email.charAt(0).toUpperCase() : 'S'))
                 ),
                 React.createElement('div', { className: 'hidden sm:block text-left' },
-                  React.createElement('p', { className: 'text-xs font-semibold text-gray-800 leading-tight' }, user?.full_name || 'Mary smith'),
-                  React.createElement('p', { className: 'text-[10px] text-gray-400 leading-tight' }, user?.email || 'nfilamini@yahoo.com')
+                  React.createElement('p', { className: 'text-xs font-semibold text-gray-800 leading-tight' }, user?.full_name || (user?.email ? user.email.split('@')[0] : 'Student')),
+                  React.createElement('p', { className: 'text-[10px] text-gray-400 leading-tight' }, user?.email || '')
                 )
               )
             )
@@ -1857,14 +1858,15 @@
       const [notice, setNotice] = useState('');
       const [error, setError] = useState('');
 
-      // Attributes state matching Image 1
+      // Attributes state - dynamically synchronized with student account
       const [attributes, setAttributes] = useState({
-        full_name: 'Mary smith',
-        gender: 'Female',
-        dob: '22 May 1995',
-        height: '172 cm',
-        weight: '62 kg',
-        max_heart_rate: '195 bpm'
+        full_name: '',
+        gender: 'Not specified',
+        dob: 'Not specified',
+        height: 'Not specified',
+        weight: 'Not specified',
+        max_heart_rate: 'Not specified',
+        avatar_url: ''
       });
 
       // Settings toggles matching Image 1
@@ -1891,54 +1893,117 @@
       // Workout filter matching Image 1 (History | Last | Favorites)
       const [workoutTab, setWorkoutTab] = useState('History');
 
-      // Attribute edit modal
-      const [editAttr, setEditAttr] = useState(null); // { key, label, value }
-      const [editValue, setEditValue] = useState('');
+      // Edit Profile Modal State
+      const [showEditModal, setShowEditModal] = useState(false);
+      const [formProfile, setFormProfile] = useState({
+        full_name: '',
+        gender: 'Female',
+        dob: '',
+        height: '',
+        weight: '',
+        max_heart_rate: '',
+        avatar_url: ''
+      });
+      const [isSaving, setIsSaving] = useState(false);
 
       useEffect(() => {
         if (user) {
-          setAttributes(prev => ({
-            ...prev,
-            full_name: user.full_name || prev.full_name,
-            gender: user.gender || prev.gender,
-            weight: user.weight ? `${user.weight} kg` : prev.weight,
-          }));
+          const derivedName = user.full_name || (user.email ? user.email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) : 'Student');
+          setAttributes({
+            full_name: derivedName,
+            gender: user.gender || 'Not specified',
+            dob: user.date_of_birth || user.dob || 'Not specified',
+            height: user.height || 'Not specified',
+            weight: user.weight ? (String(user.weight).includes('kg') ? user.weight : `${user.weight} kg`) : 'Not specified',
+            max_heart_rate: user.max_heart_rate || 'Not specified',
+            avatar_url: user.avatar_url || ''
+          });
+          if (user.weight_logs && Array.isArray(user.weight_logs) && user.weight_logs.length > 0) {
+            setWeightLogs(user.weight_logs);
+          }
+          if (user.preferences && typeof user.preferences === 'object') {
+            setToggles(t => ({ ...t, ...user.preferences }));
+          }
+          if (user.email) {
+            setNewsletterEmail(user.email);
+          }
         }
       }, [user]);
 
-      const handleSaveAttribute = async (e) => {
+      const openEditModal = () => {
+        setFormProfile({
+          full_name: attributes.full_name || '',
+          gender: attributes.gender !== 'Not specified' ? attributes.gender : 'Female',
+          dob: attributes.dob !== 'Not specified' ? attributes.dob : '',
+          height: attributes.height !== 'Not specified' ? attributes.height : '',
+          weight: attributes.weight !== 'Not specified' ? String(attributes.weight).replace(' kg', '') : '',
+          max_heart_rate: attributes.max_heart_rate !== 'Not specified' ? String(attributes.max_heart_rate).replace(' bpm', '') : '',
+          avatar_url: attributes.avatar_url || user?.avatar_url || ''
+        });
+        setError('');
+        setShowEditModal(true);
+      };
+
+      const handleSaveProfile = async (e) => {
         e && e.preventDefault();
-        if (!editAttr) return;
-        const key = editAttr.key;
-        const val = editValue.trim();
-        setAttributes(prev => ({ ...prev, [key]: val }));
+        const fullName = String(formProfile.full_name || '').trim();
+        if (fullName.length < 2) {
+          setError('Full name must be at least 2 characters.');
+          return;
+        }
+
+        setIsSaving(true);
+        setError('');
+
+        const weightFormatted = formProfile.weight ? (String(formProfile.weight).includes('kg') ? formProfile.weight.trim() : `${formProfile.weight.trim()} kg`) : attributes.weight;
+        const heartRateFormatted = formProfile.max_heart_rate ? (String(formProfile.max_heart_rate).includes('bpm') ? formProfile.max_heart_rate.trim() : `${formProfile.max_heart_rate.trim()} bpm`) : attributes.max_heart_rate;
+        const heightFormatted = formProfile.height ? (String(formProfile.height).includes('cm') ? formProfile.height.trim() : `${formProfile.height.trim()} cm`) : attributes.height;
+
+        const payload = {
+          full_name: fullName,
+          gender: formProfile.gender || attributes.gender,
+          dob: formProfile.dob ? formProfile.dob.trim() : attributes.dob,
+          height: heightFormatted,
+          weight: weightFormatted,
+          max_heart_rate: heartRateFormatted,
+          avatar_url: formProfile.avatar_url ? formProfile.avatar_url.trim() : (attributes.avatar_url || null)
+        };
 
         try {
-          const payload = {};
-          if (key === 'full_name') payload.full_name = val;
-          if (key === 'gender') payload.gender = val;
-          if (key === 'weight') payload.weight = parseFloat(val) || val;
-          if (key === 'dob') payload.dob = val;
-          if (key === 'height') payload.height = val;
-          if (key === 'max_heart_rate') payload.max_heart_rate = val;
-
-          await apiFetch('/api/student/auth?action=update-profile', {
+          const res = await apiFetch('/api/student/auth?action=update-profile', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          if (key === 'full_name' && user && setUser) {
-            setUser({ ...user, full_name: val });
+
+          if (res.success) {
+            setAttributes(prev => ({ ...prev, ...payload }));
+            if (user && setUser) {
+              setUser({
+                ...user,
+                full_name: fullName,
+                avatar_url: payload.avatar_url,
+                gender: payload.gender,
+                date_of_birth: payload.dob,
+                height: payload.height,
+                weight: payload.weight,
+                max_heart_rate: payload.max_heart_rate
+              });
+            }
+            setShowEditModal(false);
+            setNotice('Profile updated successfully.');
+            setTimeout(() => setNotice(''), 3500);
+          } else {
+            setError(res.error || 'Failed to update profile.');
           }
-          setNotice(`${editAttr.label} updated successfully.`);
-          setTimeout(() => setNotice(''), 3000);
         } catch (err) {
-          console.warn('Save attribute error:', err);
+          setError(err.message || 'Network error updating profile.');
+        } finally {
+          setIsSaving(false);
         }
-        setEditAttr(null);
       };
 
-      const handleAddWeight = (e) => {
+      const handleAddWeight = async (e) => {
         e.preventDefault();
         const w = parseFloat(newWeight);
         if (!w || isNaN(w)) return;
@@ -1947,15 +2012,45 @@
         const changeStr = diff >= 0 ? `+${diff} kg` : `${diff} kg`;
         const now = new Date();
         const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
-        setWeightLogs(prev => [
+        const updatedLogs = [
           { date: 'Today', weight: `${w} kg`, change: changeStr, time: timeStr },
-          ...prev
-        ]);
+          ...weightLogs
+        ];
+        setWeightLogs(updatedLogs);
         setAttributes(prev => ({ ...prev, weight: `${w} kg` }));
         setShowWeightModal(false);
         setNewWeight('');
-        setNotice('New weight record logged.');
-        setTimeout(() => setNotice(''), 3000);
+
+        // Persist to D1 backend
+        try {
+          await apiFetch('/api/student/auth?action=update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              weight: `${w} kg`,
+              weight_logs: updatedLogs
+            })
+          });
+          if (user && setUser) {
+            setUser({ ...user, weight: `${w} kg`, weight_logs: updatedLogs });
+          }
+          setNotice('New weight record saved.');
+          setTimeout(() => setNotice(''), 3000);
+        } catch (err) {
+          console.warn('Weight log sync error:', err);
+        }
+      };
+
+      const handleToggleSetting = async (key) => {
+        const updated = { ...toggles, [key]: !toggles[key] };
+        setToggles(updated);
+        try {
+          await apiFetch('/api/student/auth?action=update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preferences: updated })
+          });
+        } catch {}
       };
 
       const handleNewsletterSubmit = (e) => {
@@ -1964,6 +2059,11 @@
         setNewsletterSubscribed(true);
         setNotice('Thank you! You are now subscribed to our newsletter.');
         setTimeout(() => setNotice(''), 4000);
+      };
+
+      const handleLockedClick = (field) => {
+        setNotice(`🔒 ${field} is a verified account credential and cannot be changed from the student portal.`);
+        setTimeout(() => setNotice(''), 4500);
       };
 
       // Workouts data matching Image 1
@@ -2005,9 +2105,19 @@
       return React.createElement(AppShell, null,
         React.createElement('div', { className: 'fade-in space-y-6 max-w-7xl mx-auto' },
           // Header
-          React.createElement('div', null,
-            React.createElement('h1', { className: 'text-2xl sm:text-3xl font-bold text-gray-800 font-sans tracking-tight' }, 'Profile'),
-            React.createElement('p', { className: 'text-xs sm:text-sm text-gray-400 mt-0.5' }, 'Here is your daily activities& reports')
+          React.createElement('div', { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-3' },
+            React.createElement('div', null,
+              React.createElement('h1', { className: 'text-2xl sm:text-3xl font-bold text-gray-800 font-sans tracking-tight' }, 'Profile'),
+              React.createElement('p', { className: 'text-xs sm:text-sm text-gray-400 mt-0.5' }, 'Here is your daily activities& reports')
+            ),
+            React.createElement('button', {
+              type: 'button',
+              onClick: openEditModal,
+              className: 'self-start sm:self-auto px-4 py-2 rounded-2xl bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2'
+            },
+              React.createElement(Icon, { name: 'edit', size: 14 }),
+              'Edit Profile'
+            )
           ),
 
           // Toast notices
@@ -2027,48 +2137,83 @@
             React.createElement('div', { className: 'lg:col-span-3 space-y-5' },
 
               // 1. User Bio Card
-              React.createElement('div', { className: 'bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col items-center text-center' },
-                React.createElement('div', { className: 'w-24 h-24 rounded-full overflow-hidden shadow-md ring-4 ring-gray-50 mb-3 bg-brand-mint flex items-center justify-center' },
-                  user?.avatar_url
-                    ? React.createElement('img', { src: user.avatar_url, alt: attributes.full_name, className: 'w-full h-full object-cover' })
-                    : React.createElement('img', { src: '/images/avatar_emma.jpg', alt: attributes.full_name, className: 'w-full h-full object-cover', onError: (e) => { e.target.style.display='none'; } })
+              React.createElement('div', { className: 'bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col items-center text-center relative' },
+                React.createElement('div', { className: 'w-24 h-24 rounded-full overflow-hidden shadow-md ring-4 ring-gray-50 mb-3 bg-brand-mint flex items-center justify-center relative' },
+                  user?.avatar_url || attributes.avatar_url
+                    ? React.createElement('img', { src: attributes.avatar_url || user.avatar_url, alt: attributes.full_name, className: 'w-full h-full object-cover' })
+                    : React.createElement('div', { className: 'w-full h-full bg-gradient-to-br from-emerald-100 to-teal-200 flex items-center justify-center text-2xl font-bold text-brand-forest' },
+                        attributes.full_name ? attributes.full_name.charAt(0).toUpperCase() : 'S'
+                      )
                 ),
-                React.createElement('h3', { className: 'text-base font-bold text-gray-800 tracking-tight' }, attributes.full_name),
-                React.createElement('div', { className: 'flex items-center gap-2.5 mt-3' },
+                React.createElement('h3', { className: 'text-base font-bold text-gray-800 tracking-tight' }, attributes.full_name || 'Student'),
+                React.createElement('div', { className: 'flex items-center gap-1.5 text-xs text-gray-500 mt-1 bg-gray-50 px-2.5 py-0.5 rounded-full border border-gray-100' },
+                  React.createElement(Icon, { name: 'lock', size: 10, className: 'text-gray-400' }),
+                  React.createElement('span', { className: 'truncate max-w-[150px]' }, user?.email || ''),
+                  React.createElement('span', { className: 'text-[10px] text-gray-400 font-semibold' }, 'Fixed')
+                ),
+                React.createElement('div', { className: 'flex items-center gap-2 mt-4 w-full justify-center' },
                   React.createElement('button', {
                     type: 'button',
-                    onClick: () => { setEditAttr({ key: 'full_name', label: 'Full Name', value: attributes.full_name }); setEditValue(attributes.full_name); },
-                    title: 'Add or edit info',
-                    className: 'w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-brand-green hover:text-brand-green transition-all'
+                    onClick: openEditModal,
+                    title: 'Add / Edit Details',
+                    className: 'w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-brand-green hover:text-brand-green hover:bg-emerald-50/50 transition-all shadow-sm'
                   }, React.createElement(Icon, { name: 'plus', size: 14 })),
                   React.createElement('button', {
                     type: 'button',
-                    onClick: () => { setEditAttr({ key: 'full_name', label: 'Full Name', value: attributes.full_name }); setEditValue(attributes.full_name); },
-                    className: 'px-4 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 hover:border-brand-green hover:text-brand-green transition-all'
-                  }, 'View profile')
+                    onClick: openEditModal,
+                    className: 'px-4 py-2 rounded-full border border-emerald-500/30 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-800 transition-all flex items-center gap-1.5 shadow-sm'
+                  },
+                    React.createElement(Icon, { name: 'edit', size: 13, className: 'text-emerald-700' }),
+                    'Edit Profile'
+                  )
                 )
               ),
 
               // 2. Attributes List Card
-              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 divide-y divide-gray-50' },
-                [
-                  { key: 'full_name', label: 'Name', value: attributes.full_name },
-                  { key: 'gender', label: 'Gender', value: attributes.gender },
-                  { key: 'dob', label: 'Date of birth', value: attributes.dob },
-                  { key: 'height', label: 'Heignt', value: attributes.height },
-                  { key: 'weight', label: 'Weight', value: attributes.weight },
-                  { key: 'max_heart_rate', label: 'Max heart rate', value: attributes.max_heart_rate },
-                ].map(attr =>
-                  React.createElement('div', {
-                    key: attr.key,
-                    onClick: () => { setEditAttr(attr); setEditValue(attr.value); },
-                    className: 'flex items-center justify-between py-2.5 px-1 cursor-pointer group hover:bg-gray-50/60 rounded-xl transition-colors'
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3' },
+                React.createElement('div', { className: 'flex items-center justify-between pb-2 border-b border-gray-100' },
+                  React.createElement('h4', { className: 'text-xs font-bold text-gray-700 uppercase tracking-wider' }, 'Personal Details'),
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: openEditModal,
+                    className: 'text-xs font-bold text-[#10B981] hover:underline flex items-center gap-1'
                   },
-                    React.createElement('div', null,
-                      React.createElement('p', { className: 'text-xs text-gray-400 font-medium' }, attr.label),
-                      React.createElement('p', { className: 'text-xs font-semibold text-gray-700 mt-0.5' }, attr.value)
-                    ),
-                    React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300 group-hover:text-gray-500 transition-colors' })
+                    React.createElement(Icon, { name: 'edit', size: 12 }),
+                    'Edit'
+                  )
+                ),
+                React.createElement('div', { className: 'divide-y divide-gray-50' },
+                  [
+                    { key: 'full_name', label: 'Name', value: attributes.full_name, editable: true },
+                    { key: 'email', label: 'Email', value: user?.email || 'Not available', editable: false, locked: true },
+                    { key: 'whatsapp', label: 'Phone / WhatsApp', value: user?.whatsapp || 'Not linked', editable: false, locked: true },
+                    { key: 'gender', label: 'Gender', value: attributes.gender, editable: true },
+                    { key: 'dob', label: 'Date of birth', value: attributes.dob, editable: true },
+                    { key: 'height', label: 'Height', value: attributes.height, editable: true },
+                    { key: 'weight', label: 'Weight', value: attributes.weight, editable: true },
+                    { key: 'max_heart_rate', label: 'Max heart rate', value: attributes.max_heart_rate, editable: true },
+                  ].map(attr =>
+                    React.createElement('div', {
+                      key: attr.key,
+                      onClick: attr.editable ? openEditModal : () => handleLockedClick(attr.label),
+                      className: `flex items-center justify-between py-2.5 px-1 rounded-xl transition-colors ${
+                        attr.editable ? 'cursor-pointer hover:bg-gray-50/70 group' : 'cursor-not-allowed bg-gray-50/40 opacity-80'
+                      }`
+                    },
+                      React.createElement('div', null,
+                        React.createElement('div', { className: 'flex items-center gap-1.5' },
+                          React.createElement('p', { className: 'text-xs text-gray-400 font-medium' }, attr.label),
+                          attr.locked && React.createElement('span', { className: 'text-[9px] font-semibold text-gray-400 bg-gray-200/60 px-1.5 py-0.2 rounded flex items-center gap-0.5' },
+                            React.createElement(Icon, { name: 'lock', size: 9 }),
+                            'Fixed'
+                          )
+                        ),
+                        React.createElement('p', { className: 'text-xs font-semibold text-gray-700 mt-0.5' }, attr.value)
+                      ),
+                      attr.editable
+                        ? React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300 group-hover:text-emerald-600 transition-colors' })
+                        : React.createElement(Icon, { name: 'lock', size: 12, className: 'text-gray-300' })
+                    )
                   )
                 )
               ),
@@ -2100,7 +2245,7 @@
                     type: 'button',
                     role: 'switch',
                     'aria-checked': toggles.pinLock,
-                    onClick: () => setToggles(t => ({ ...t, pinLock: !t.pinLock })),
+                    onClick: () => handleToggleSetting('pinLock'),
                     className: `w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${toggles.pinLock ? 'bg-[#10B981]' : 'bg-gray-200'}`
                   },
                     React.createElement('div', {
@@ -2116,7 +2261,7 @@
                     type: 'button',
                     role: 'switch',
                     'aria-checked': toggles.appleHealth,
-                    onClick: () => setToggles(t => ({ ...t, appleHealth: !t.appleHealth })),
+                    onClick: () => handleToggleSetting('appleHealth'),
                     className: `w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${toggles.appleHealth ? 'bg-[#10B981]' : 'bg-gray-200'}`
                   },
                     React.createElement('div', {
@@ -2132,7 +2277,7 @@
                     type: 'button',
                     role: 'switch',
                     'aria-checked': toggles.darkMode,
-                    onClick: () => setToggles(t => ({ ...t, darkMode: !t.darkMode })),
+                    onClick: () => handleToggleSetting('darkMode'),
                     className: `w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${toggles.darkMode ? 'bg-[#10B981]' : 'bg-gray-200'}`
                   },
                     React.createElement('div', {
@@ -2168,7 +2313,7 @@
                           required: true,
                           value: newsletterEmail,
                           onChange: (e) => setNewsletterEmail(e.target.value),
-                          placeholder: 'mary.smith@example.com',
+                          placeholder: user?.email || 'your.email@example.com',
                           className: 'bg-transparent text-gray-700 placeholder-gray-400 focus:outline-none w-full text-xs'
                         })
                       ),
@@ -2207,10 +2352,10 @@
                 React.createElement('h4', { className: 'text-sm font-bold text-gray-800 mb-2' }, 'Account'),
 
                 React.createElement('div', {
-                  onClick: () => { setEditAttr({ key: 'full_name', label: 'Account Name', value: attributes.full_name }); setEditValue(attributes.full_name); },
+                  onClick: openEditModal,
                   className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-gray-600 hover:text-gray-900'
                 },
-                  React.createElement('span', null, 'Account'),
+                  React.createElement('span', null, 'Account Details'),
                   React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
                 ),
 
@@ -2371,33 +2516,165 @@
             )
           ),
 
-          // Modal for Attribute Editing
-          editAttr && React.createElement('div', {
-            className: 'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4',
-            onClick: () => setEditAttr(null)
+          // Comprehensive Modal for Profile Editing
+          showEditModal && React.createElement('div', {
+            className: 'fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto',
+            onClick: () => setShowEditModal(false)
           },
             React.createElement('div', {
-              className: 'bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in relative',
+              className: 'bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 fade-in relative my-8 max-h-[90vh] overflow-y-auto',
               onClick: (e) => e.stopPropagation()
             },
-              React.createElement('h3', { className: 'text-base font-bold text-gray-800' }, `Edit ${editAttr.label}`),
-              React.createElement('form', { onSubmit: handleSaveAttribute, className: 'space-y-4' },
-                React.createElement('input', {
-                  type: 'text',
-                  required: true,
-                  value: editValue,
-                  onChange: (e) => setEditValue(e.target.value),
-                  className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
-                }),
-                React.createElement('div', { className: 'flex items-center gap-2.5' },
+              React.createElement('div', { className: 'flex items-center justify-between pb-3 border-b border-gray-100' },
+                React.createElement('div', null,
+                  React.createElement('h3', { className: 'text-lg font-bold text-gray-800' }, 'Edit Profile Details'),
+                  React.createElement('p', { className: 'text-xs text-gray-400 mt-0.5' }, 'Update your student details & physical metrics.')
+                ),
+                React.createElement('button', {
+                  type: 'button',
+                  onClick: () => setShowEditModal(false),
+                  className: 'w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors'
+                }, '✕')
+              ),
+
+              error && React.createElement('div', {
+                className: 'bg-red-50 border border-red-200 text-red-700 px-3.5 py-2 rounded-xl text-xs font-medium'
+              }, `⚠️ ${error}`),
+
+              React.createElement('form', { onSubmit: handleSaveProfile, className: 'space-y-4' },
+                // Non-editable notification
+                React.createElement('div', { className: 'bg-amber-50/70 border border-amber-200/60 text-amber-800 px-3.5 py-2.5 rounded-2xl text-[11px] flex items-start gap-2 leading-relaxed' },
+                  React.createElement(Icon, { name: 'lock', size: 13, className: 'text-amber-600 shrink-0 mt-0.5' }),
+                  React.createElement('span', null, 'Email and WhatsApp are permanently verified account credentials and cannot be changed from the portal. All other attributes can be freely updated.')
+                ),
+
+                // Name field (editable)
+                React.createElement('div', null,
+                  React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Full Name *'),
+                  React.createElement('input', {
+                    type: 'text',
+                    required: true,
+                    value: formProfile.full_name,
+                    onChange: (e) => setFormProfile({ ...formProfile, full_name: e.target.value }),
+                    placeholder: 'Enter your full name',
+                    className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                  })
+                ),
+
+                // Grid 2 cols for Email & Phone (Locked)
+                React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' },
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-500 mb-1 flex items-center gap-1' },
+                      React.createElement(Icon, { name: 'lock', size: 11, className: 'text-gray-400' }),
+                      'Email Address (Fixed)'
+                    ),
+                    React.createElement('input', {
+                      type: 'email',
+                      disabled: true,
+                      value: user?.email || '',
+                      className: 'w-full border border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed rounded-xl px-4 py-2.5 text-xs focus:outline-none'
+                    }),
+                    React.createElement('p', { className: 'text-[10px] text-gray-400 mt-1' }, 'Permanent login ID')
+                  ),
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-500 mb-1 flex items-center gap-1' },
+                      React.createElement(Icon, { name: 'lock', size: 11, className: 'text-gray-400' }),
+                      'Phone / WhatsApp (Fixed)'
+                    ),
+                    React.createElement('input', {
+                      type: 'text',
+                      disabled: true,
+                      value: user?.whatsapp || 'Not linked',
+                      className: 'w-full border border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed rounded-xl px-4 py-2.5 text-xs focus:outline-none'
+                    }),
+                    React.createElement('p', { className: 'text-[10px] text-gray-400 mt-1' }, 'Verified on registration')
+                  )
+                ),
+
+                // Grid 2 cols for Gender & DOB
+                React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3.5' },
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Gender'),
+                    React.createElement('select', {
+                      value: formProfile.gender,
+                      onChange: (e) => setFormProfile({ ...formProfile, gender: e.target.value }),
+                      className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                    },
+                      React.createElement('option', { value: 'Female' }, 'Female'),
+                      React.createElement('option', { value: 'Male' }, 'Male'),
+                      React.createElement('option', { value: 'Other' }, 'Other'),
+                      React.createElement('option', { value: 'Prefer not to say' }, 'Prefer not to say')
+                    )
+                  ),
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Date of Birth'),
+                    React.createElement('input', {
+                      type: 'text',
+                      value: formProfile.dob,
+                      onChange: (e) => setFormProfile({ ...formProfile, dob: e.target.value }),
+                      placeholder: 'e.g. 22 May 1995',
+                      className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                    })
+                  )
+                ),
+
+                // Grid 3 cols for Height, Weight, Max Heart Rate
+                React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3.5' },
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Height'),
+                    React.createElement('input', {
+                      type: 'text',
+                      value: formProfile.height,
+                      onChange: (e) => setFormProfile({ ...formProfile, height: e.target.value }),
+                      placeholder: 'e.g. 172 cm',
+                      className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                    })
+                  ),
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Weight'),
+                    React.createElement('input', {
+                      type: 'text',
+                      value: formProfile.weight,
+                      onChange: (e) => setFormProfile({ ...formProfile, weight: e.target.value }),
+                      placeholder: 'e.g. 62 kg',
+                      className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                    })
+                  ),
+                  React.createElement('div', null,
+                    React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Max Heart Rate'),
+                    React.createElement('input', {
+                      type: 'text',
+                      value: formProfile.max_heart_rate,
+                      onChange: (e) => setFormProfile({ ...formProfile, max_heart_rate: e.target.value }),
+                      placeholder: 'e.g. 195 bpm',
+                      className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                    })
+                  )
+                ),
+
+                // Avatar URL field
+                React.createElement('div', null,
+                  React.createElement('label', { className: 'block text-xs font-semibold text-gray-700 mb-1' }, 'Profile Photo URL (optional)'),
+                  React.createElement('input', {
+                    type: 'url',
+                    value: formProfile.avatar_url,
+                    onChange: (e) => setFormProfile({ ...formProfile, avatar_url: e.target.value }),
+                    placeholder: 'https://example.com/photo.jpg or preset',
+                    className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                  })
+                ),
+
+                // Action buttons
+                React.createElement('div', { className: 'flex items-center gap-3 pt-3 border-t border-gray-100' },
                   React.createElement('button', {
                     type: 'submit',
-                    className: 'flex-1 py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-all'
-                  }, 'Save'),
+                    disabled: isSaving,
+                    className: 'flex-1 py-3 bg-[#10B981] hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-all shadow-sm'
+                  }, isSaving ? 'Saving Changes...' : 'Save Profile'),
                   React.createElement('button', {
                     type: 'button',
-                    onClick: () => setEditAttr(null),
-                    className: 'px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-xs font-medium'
+                    onClick: () => setShowEditModal(false),
+                    className: 'px-5 py-3 border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl text-xs font-semibold transition-colors'
                   }, 'Cancel')
                 )
               )
