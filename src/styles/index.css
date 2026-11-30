@@ -1,0 +1,38 @@
+/* Bhuvan Maps Wellness - Global Styles */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .arch-frame {
+    border-radius: 200px 200px 24px 24px;
+  }
+  .arch-frame-sm {
+    border-radius: 120px 120px 20px 20px;
+  }
+  .arch-top {
+    border-radius: 140px 140px 0 0;
+  }
+}
+
+/* Custom Selection & Scrollbars */
+::selection {
+  background-color: #C3D8C4;
+  color: #152B1E;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4F7F2;
+}
+::-webkit-scrollbar-thumb {
+  background: #C3D8C4;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8FB993;
+}
+

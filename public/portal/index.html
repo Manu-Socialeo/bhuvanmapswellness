@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal | Bhuvan Maps Wellness</title>
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+  <meta name="theme-color" content="#162E21" />
+  <meta name="robots" content="noindex, nofollow" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              forest: '#162E21',
+              green: '#2C4E3A',
+              sage: '#C2DDD0',
+              cream: '#FAFAF7',
+              mint: '#E8F3ED',
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & ReactDOM via CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Babel standalone for JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --brand-forest: #162E21;
+      --brand-green: #2C4E3A;
+      --brand-sage: #C2DDD0;
+      --brand-cream: #FAFAF7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+      background: var(--brand-cream);
+      color: #2D3E35;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .sidebar-link {
+      transition: all 0.2s ease;
+    }
+    .sidebar-link:hover, .sidebar-link.active {
+      background: rgba(44,78,58,0.08);
+      color: #2C4E3A;
+    }
+    .sidebar-link.active {
+      border-left: 3px solid #2C4E3A;
+      font-weight: 600;
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(22,46,33,0.08);
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.6s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease forwards;
+    }
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.7; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #e8f3ed 25%, #d6e8dc 50%, #e8f3ed 75%);
+      background-size: 200% 100%;
+      animation: pulse-soft 1.5s infinite;
+      border-radius: 8px;
+    }
+    /* Video player container */
+    .video-container {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .video-container video {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+    }
+    /* Mobile sidebar overlay */
+    .sidebar-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .sidebar-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    /* Accordion */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .accordion-content.open {
+      max-height: 2000px;
+    }
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #C2DDD0; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2C4E3A; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    const { useState, useEffect, useContext, createContext, useRef, useCallback } = React;
+
+    // ============================================================
+    // AUTH CONTEXT
+    // ============================================================
+    const AuthContext = createContext(null);
+
+    function AuthProvider({ children }) {
+      const [user, setUser] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [authChecked, setAuthChecked] = useState(false);
+
+      const checkAuth = useCallback(async () => {
+        try {
+          const headers = {};
+          const token = localStorage.getItem('student_token');
+          if (token) headers['Authorization'] = `Bearer ${token}`;
+          const res = await fetch('/api/student/auth?action=me', { credentials: 'include', headers });
+          if (res.ok) {
+            const data = await res.json();
+            setUser(data.user || data);
+          } else {
+            setUser(null);
+            localStorage.removeItem('student_token');
+          }
+        } catch {
+          setUser(null);
+        } finally {
+          setLoading(false);
+          setAuthChecked(true);
+        }
+      }, []);
+
+      useEffect(() => { checkAuth(); }, [checkAuth]);
+
+      const logout = useCallback(async () => {
+        try {
+          const headers = { 'X-Requested-With': 'XMLHttpRequest' };
+          const token = localStorage.getItem('student_token');
+          if (token) headers['Authorization'] = `Bearer ${token}`;
+          await fetch('/api/student/auth?action=logout', {
+            method: 'POST',
+            credentials: 'include',
+            headers
+          });
+        } catch {}
+        localStorage.removeItem('student_token');
+        setUser(null);
+        window.location.hash = '#/login';
+      }, []);
+
+      return React.createElement(AuthContext.Provider, {
+        value: { user, loading, authChecked, checkAuth, logout, setUser }
+      }, children);
+    }
+
+    function useAuth() {
+      return useContext(AuthContext);
+    }
+
+    // ============================================================
+    // API HELPER
+    // ============================================================
+    async function apiFetch(url, options = {}) {
+      const method = (options.method || 'GET').toUpperCase();
+      const headers = { ...(options.headers || {}) };
+      if (method !== 'GET' && method !== 'HEAD') {
+        headers['X-Requested-With'] = 'XMLHttpRequest';
+      }
+      const token = localStorage.getItem('student_token');
+      if (token && !headers['Authorization']) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      const res = await fetch(url, { credentials: 'include', ...options, headers });
+      if (res.status === 401 && !url.includes('/api/student/auth')) {
+        localStorage.removeItem('student_token');
+        window.location.hash = '#/login';
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || err.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // ============================================================
+    // HASH ROUTER
+    // ============================================================
+    function useHashRoute() {
+      const [route, setRoute] = useState(window.location.hash || '#/login');
+      useEffect(() => {
+        const handler = () => setRoute(window.location.hash || '#/login');
+        window.addEventListener('hashchange', handler);
+        return () => window.removeEventListener('hashchange', handler);
+      }, []);
+      return route;
+    }
+
+    function navigate(hash) {
+      window.location.hash = hash;
+    }
+
+    function parseRoute(hash) {
+      const clean = hash.replace(/^#/, '');
+      const [pathOnly] = clean.split('?');
+      const parts = pathOnly.split('/').filter(Boolean);
+      return { path: '/' + parts.slice(0, parts.length > 2 ? 2 : parts.length).join('/'), param: parts[2] || null };
+    }
+
+    // ============================================================
+    // ICONS (SVG inline)
+    // ============================================================
+    function Icon({ name, size = 20, className = '' }) {
+      const icons = {
+        dashboard: React.createElement('path', { d: 'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z', strokeLinecap: 'round', strokeLinejoin: 'round' }),
+        programmes: React.createElement('g', null,
+          React.createElement('path', { d: 'M4 19.5A2.5 2.5 0 016.5 17H20' }),
+          React.createElement('path', { d: 'M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z' })
+        ),
+        library: React.createElement('g', null,
+          React.createElement('path', { d: 'M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z' }),
+          React.createElement('path', { d: 'M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z' })
+        ),
+        live: React.createElement('g', null,
+          React.createElement('path', { d: 'M15.536 8.464a5 5 0 010 7.072' }),
+          React.createElement('path', { d: 'M18.364 5.636a9 9 0 010 12.728' }),
+          React.createElement('path', { d: 'M8.464 15.536a5 5 0 010-7.072' }),
+          React.createElement('path', { d: 'M5.636 18.364a9 9 0 010-12.728' }),
+          React.createElement('circle', { cx: 12, cy: 12, r: 1 })
+        ),
+        progress: React.createElement('g', null,
+          React.createElement('line', { x1: 18, y1: 20, x2: 18, y2: 10 }),
+          React.createElement('line', { x1: 12, y1: 20, x2: 12, y2: 4 }),
+          React.createElement('line', { x1: 6, y1: 20, x2: 6, y2: 14 })
+        ),
+        profile: React.createElement('g', null,
+          React.createElement('path', { d: 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2' }),
+          React.createElement('circle', { cx: 12, cy: 7, r: 4 })
+        ),
+        logout: React.createElement('g', null,
+          React.createElement('path', { d: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4' }),
+          React.createElement('polyline', { points: '16 17 21 12 16 7' }),
+          React.createElement('line', { x1: 21, y1: 12, x2: 9, y2: 12 })
+        ),
+        play: React.createElement('polygon', { points: '5 3 19 12 5 21 5 3' }),
+        check: React.createElement('polyline', { points: '20 6 9 17 4 12' }),
+        lock: React.createElement('g', null,
+          React.createElement('rect', { x: 3, y: 11, width: 18, height: 11, rx: 2, ry: 2 }),
+          React.createElement('path', { d: 'M7 11V7a5 5 0 0110 0v4' })
+        ),
+        chevronDown: React.createElement('polyline', { points: '6 9 12 15 18 9' }),
+        chevronRight: React.createElement('polyline', { points: '9 18 15 12 9 6' }),
+        chevronLeft: React.createElement('polyline', { points: '15 18 9 12 15 6' }),
+        clock: React.createElement('g', null,
+          React.createElement('circle', { cx: 12, cy: 12, r: 10 }),
+          React.createElement('polyline', { points: '12 6 12 12 16 14' })
+        ),
+        video: React.createElement('g', null,
+          React.createElement('polygon', { points: '23 7 16 12 23 17 23 7' }),
+          React.createElement('rect', { x: 1, y: 5, width: 15, height: 14, rx: 2, ry: 2 })
+        ),
+        menu: React.createElement('g', null,
+          React.createElement('line', { x1: 3, y1: 6, x2: 21, y2: 6 }),
+          React.createElement('line', { x1: 3, y1: 12, x2: 21, y2: 12 }),
+          React.createElement('line', { x1: 3, y1: 18, x2: 21, y2: 18 })
+        ),
+        x: React.createElement('g', null,
+          React.createElement('line', { x1: 18, y1: 6, x2: 6, y2: 18 }),
+          React.createElement('line', { x1: 6, y1: 6, x2: 18, y2: 18 })
+        ),
+        mail: React.createElement('g', null,
+          React.createElement('rect', { x: 2, y: 4, width: 20, height: 16, rx: 2 }),
+          React.createElement('path', { d: 'M22 7l-10 7L2 7' })
+        ),
+        phone: React.createElement('g', null,
+          React.createElement('path', { d: 'M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z' })
+        ),
+        calendar: React.createElement('g', null,
+          React.createElement('rect', { x: 3, y: 4, width: 18, height: 18, rx: 2, ry: 2 }),
+          React.createElement('line', { x1: 16, y1: 2, x2: 16, y2: 6 }),
+          React.createElement('line', { x1: 8, y1: 2, x2: 8, y2: 6 }),
+          React.createElement('line', { x1: 3, y1: 10, x2: 21, y2: 10 })
+        ),
+        refresh: React.createElement('g', null,
+          React.createElement('polyline', { points: '23 4 23 10 17 10' }),
+          React.createElement('path', { d: 'M20.49 15a9 9 0 11-2.12-9.36L23 10' })
+        ),
+        award: React.createElement('g', null,
+          React.createElement('circle', { cx: 12, cy: 8, r: 7 }),
+          React.createElement('polyline', { points: '8.21 13.89 7 23 12 20 17 23 15.79 13.88' })
+        ),
+        search: React.createElement('g', null,
+          React.createElement('circle', { cx: 11, cy: 11, r: 8 }),
+          React.createElement('line', { x1: 21, y1: 21, x2: 16.65, y2: 16.65 })
+        ),
+        bell: React.createElement('g', null,
+          React.createElement('path', { d: 'M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9' }),
+          React.createElement('path', { d: 'M13.73 21a2 2 0 0 1-3.46 0' })
+        ),
+        message: React.createElement('path', { d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' }),
+        training: React.createElement('g', null,
+          React.createElement('circle', { cx: 7, cy: 12, r: 4 }),
+          React.createElement('circle', { cx: 17, cy: 12, r: 4 }),
+          React.createElement('line', { x1: 11, y1: 12, x2: 13, y2: 12 })
+        ),
+        activity: React.createElement('polyline', { points: '22 12 18 12 15 21 9 3 6 12 2 12' }),
+        settings: React.createElement('g', null,
+          React.createElement('circle', { cx: 12, cy: 12, r: 3 }),
+          React.createElement('path', { d: 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z' })
+        ),
+        plus: React.createElement('g', null,
+          React.createElement('line', { x1: 12, y1: 5, x2: 12, y2: 19 }),
+          React.createElement('line', { x1: 5, y1: 12, x2: 19, y2: 12 })
+        ),
+        heart: React.createElement('path', { d: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z' }),
+        heartFilled: React.createElement('path', { d: 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z', fill: '#EF4444', stroke: '#EF4444' }),
+        music: React.createElement('g', null,
+          React.createElement('path', { d: 'M9 18V5l12-2v13' }),
+          React.createElement('circle', { cx: 6, cy: 18, r: 3 }),
+          React.createElement('circle', { cx: 18, cy: 16, r: 3 })
+        ),
+        gift: React.createElement('g', null,
+          React.createElement('polyline', { points: '20 12 20 22 4 22 4 12' }),
+          React.createElement('rect', { x: 2, y: 7, width: 20, height: 5 }),
+          React.createElement('line', { x1: 12, y1: 22, x2: 12, y2: 7 }),
+          React.createElement('path', { d: 'M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z' }),
+          React.createElement('path', { d: 'M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z' })
+        ),
+        support: React.createElement('g', null,
+          React.createElement('path', { d: 'M3 18v-6a9 9 0 0 1 18 0v6' }),
+          React.createElement('path', { d: 'M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z' })
+        ),
+        checkCircle: React.createElement('g', null,
+          React.createElement('circle', { cx: 12, cy: 12, r: 10, fill: '#10B981', stroke: '#10B981' }),
+          React.createElement('polyline', { points: '8 12 11 15 16 9', stroke: '#FFFFFF', strokeWidth: 2.5 })
+        ),
+      };
+
+      return React.createElement('svg', {
+        width: size, height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        className
+      }, icons[name] || null);
+    }
+
+    // ============================================================
+    // SHARED COMPONENTS
+    // ============================================================
+    function LoadingSpinner() {
+      return React.createElement('div', { className: 'flex items-center justify-center py-20 fade-in' },
+        React.createElement('div', { className: 'flex flex-col items-center gap-3' },
+          React.createElement('div', { className: 'w-10 h-10 border-3 border-brand-sage border-t-brand-green rounded-full animate-spin' }),
+          React.createElement('p', { className: 'text-sm text-gray-500 font-sans' }, 'Loading...')
+        )
+      );
+    }
+
+    function ErrorState({ message, onRetry }) {
+      return React.createElement('div', { className: 'flex flex-col items-center justify-center py-20 fade-in' },
+        React.createElement('div', { className: 'w-16 h-16 bg-red-50 rounded-full flex items-center justify-center mb-4' },
+          React.createElement('span', { className: 'text-2xl' }, '⚠️')
+        ),
+        React.createElement('h3', { className: 'text-lg font-semibold text-gray-700 mb-2 font-serif' }, 'Something went wrong'),
+        React.createElement('p', { className: 'text-sm text-gray-500 mb-4 text-center max-w-xs' }, message || 'An unexpected error occurred.'),
+        onRetry && React.createElement('button', {
+          onClick: onRetry,
+          className: 'px-5 py-2 bg-brand-green text-white rounded-lg text-sm hover:bg-brand-forest transition-colors flex items-center gap-2'
+        }, React.createElement(Icon, { name: 'refresh', size: 16 }), 'Try Again')
+      );
+    }
+
+    function EmptyState({ icon, title, subtitle }) {
+      return React.createElement('div', { className: 'flex flex-col items-center justify-center py-16 fade-in' },
+        React.createElement('div', { className: 'w-16 h-16 bg-brand-mint rounded-full flex items-center justify-center mb-4' },
+          React.createElement('span', { className: 'text-2xl' }, icon || '📭')
+        ),
+        React.createElement('h3', { className: 'text-lg font-semibold text-gray-600 mb-1 font-serif' }, title || 'Nothing here yet'),
+        React.createElement('p', { className: 'text-sm text-gray-400' }, subtitle || '')
+      );
+    }
+
+    function SkeletonCard({ className = '' }) {
+      return React.createElement('div', { className: `bg-white rounded-2xl p-6 ${className}` },
+        React.createElement('div', { className: 'skeleton h-4 w-1/3 mb-4' }),
+        React.createElement('div', { className: 'skeleton h-3 w-full mb-2' }),
+        React.createElement('div', { className: 'skeleton h-3 w-2/3 mb-4' }),
+        React.createElement('div', { className: 'skeleton h-8 w-24' })
+      );
+    }
+
+    function ProgressBar({ percent = 0, height = 'h-2', bg = 'bg-brand-sage/30', fill = 'bg-brand-green' }) {
+      return React.createElement('div', { className: `${height} ${bg} rounded-full overflow-hidden` },
+        React.createElement('div', {
+          className: `${height} ${fill} rounded-full transition-all duration-700 ease-out`,
+          style: { width: `${Math.min(100, Math.max(0, percent))}%` }
+        })
+      );
+    }
+
+    function RadialProgress({ percent = 0, size = 80, strokeWidth = 6 }) {
+      const radius = (size - strokeWidth) / 2;
+      const circumference = radius * 2 * Math.PI;
+      const offset = circumference - (percent / 100) * circumference;
+      return React.createElement('svg', { width: size, height: size, className: 'transform -rotate-90' },
+        React.createElement('circle', {
+          cx: size / 2, cy: size / 2, r: radius,
+          stroke: '#E8F3ED', strokeWidth, fill: 'none'
+        }),
+        React.createElement('circle', {
+          cx: size / 2, cy: size / 2, r: radius,
+          stroke: '#2C4E3A', strokeWidth, fill: 'none',
+          strokeDasharray: circumference, strokeDashoffset: offset,
+          strokeLinecap: 'round', className: 'progress-ring-circle'
+        }),
+        React.createElement('text', {
+          x: '50%', y: '50%',
+          dominantBaseline: 'central', textAnchor: 'middle',
+          className: 'fill-brand-forest font-semibold text-sm transform rotate-90',
+          style: { transformOrigin: 'center', fontSize: size > 60 ? '14px' : '11px' }
+        }, `${Math.round(percent)}%`)
+      );
+    }
+
+    function formatDuration(seconds) {
+      if (!seconds) return '';
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return m > 0 ? `${m} min` : `${s} sec`;
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '';
+      try {
+        return new Date(dateStr).toLocaleDateString('en-IN', {
+          day: 'numeric', month: 'short', year: 'numeric'
+        });
+      } catch { return dateStr; }
+    }
+
+    function formatTime(dateStr) {
+      if (!dateStr) return '';
+      try {
+        return new Date(dateStr).toLocaleTimeString('en-IN', {
+          hour: '2-digit', minute: '2-digit', hour12: true
+        });
+      } catch { return ''; }
+    }
+
+    // ============================================================
+    // SIDEBAR NAVIGATION
+    // ============================================================
+    function Sidebar({ currentPath, onNavigate, mobileOpen, onClose }) {
+      const { logout } = useAuth();
+
+      const links = [
+        { path: '#/dashboard', icon: 'dashboard', label: 'Overview', alias: ['/dashboard', ''] },
+        { path: '#/trainings', icon: 'training', label: 'Trainings', alias: ['/trainings', '/programmes', '/programme', '/lesson'] },
+        { path: '#/activity', icon: 'activity', label: 'Activity', alias: ['/activity', '/progress', '/live'] },
+        { path: '#/profile', icon: 'profile', label: 'Profile', alias: ['/profile'] },
+        { path: '#/settings', icon: 'settings', label: 'Setting', alias: ['/settings'] },
+      ];
+
+      const isLinkActive = (link) => {
+        const cleanCurrent = currentPath || '/dashboard';
+        return link.alias.some(a => a && cleanCurrent.startsWith(a));
+      };
+
+      const sidebarContent = React.createElement('div', {
+        className: 'flex flex-col h-full bg-white border-r border-gray-100/80 px-4 py-6 justify-between select-none'
+      },
+        React.createElement('div', { className: 'space-y-6' },
+          // Logo section
+          React.createElement('div', {
+            className: 'flex items-center gap-3 px-2 cursor-pointer',
+            onClick: () => { onNavigate('#/dashboard'); onClose && onClose(); }
+          },
+            React.createElement('img', {
+              src: '/images/logo_badge.png?v=3', alt: 'Bhuvan Maps Wellness',
+              className: 'w-10 h-10 rounded-xl object-cover shadow-sm'
+            }),
+            React.createElement('div', null,
+              React.createElement('h2', { className: 'text-sm font-bold text-brand-forest tracking-wide font-serif' }, 'BHUVAN MAPS'),
+              React.createElement('p', { className: 'text-[10px] text-brand-green font-semibold tracking-wider uppercase' }, 'Wellness Portal')
+            )
+          ),
+          // Nav links
+          React.createElement('nav', { className: 'space-y-1.5 pt-2' },
+            links.map(link => {
+              const active = isLinkActive(link);
+              return React.createElement('a', {
+                key: link.path,
+                href: link.path,
+                className: `flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-medium transition-all ${
+                  active
+                    ? 'bg-brand-green text-white shadow-md shadow-brand-green/20 font-semibold'
+                    : 'text-gray-500 hover:text-brand-forest hover:bg-[#F4F6F4]'
+                }`,
+                onClick: (e) => {
+                  e.preventDefault();
+                  onNavigate(link.path);
+                  onClose && onClose();
+                }
+              },
+                React.createElement(Icon, { name: link.icon, size: 19 }),
+                link.label
+              );
+            })
+          )
+        ),
+
+        // Sidebar Footer
+        React.createElement('div', { className: 'space-y-4 pt-4' },
+          // 3D character upgrade card
+          React.createElement('div', {
+            className: 'bg-gradient-to-b from-[#EBF7F0] to-[#D8EFE2] rounded-3xl p-4 text-center border border-brand-sage/40 relative overflow-hidden'
+          },
+            React.createElement('div', { className: 'w-14 h-14 mx-auto mb-2 rounded-full bg-white/80 shadow-sm flex items-center justify-center text-2xl' },
+              '🧘‍♀️'
+            ),
+            React.createElement('h4', { className: 'text-xs font-bold text-brand-forest mb-1' }, 'Unlock Premium Access'),
+            React.createElement('p', { className: 'text-[11px] text-gray-500 mb-3' }, 'Full Ashtanga & Mysore library'),
+            React.createElement('a', {
+              href: '/classes/',
+              target: '_blank',
+              className: 'block w-full py-2 px-3 bg-brand-green text-white text-xs font-semibold rounded-xl hover:bg-brand-forest transition-colors shadow-sm'
+            }, 'Upgrade Now')
+          ),
+
+          // Log out
+          React.createElement('button', {
+            onClick: () => { logout(); onClose && onClose(); },
+            className: 'flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors w-full'
+          },
+            React.createElement(Icon, { name: 'logout', size: 18 }),
+            'Log out'
+          ),
+
+          // Help & Support
+          React.createElement('a', {
+            href: 'https://wa.me/916364215251',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            className: 'flex items-center gap-3 px-4 py-1.5 text-xs text-gray-400 hover:text-brand-forest transition-colors'
+          },
+            React.createElement(Icon, { name: 'support', size: 16 }),
+            'Help & Support'
+          )
+        )
+      );
+
+      return React.createElement(React.Fragment, null,
+        // Desktop sidebar
+        React.createElement('aside', {
+          className: 'hidden lg:block fixed left-0 top-0 bottom-0 w-64 z-30'
+        }, sidebarContent),
+        // Mobile overlay
+        React.createElement('div', {
+          className: `sidebar-overlay ${mobileOpen ? 'open' : ''}`,
+          onClick: onClose
+        }),
+        // Mobile drawer
+        React.createElement('aside', {
+          className: `lg:hidden fixed left-0 top-0 bottom-0 w-64 z-50 transform transition-transform duration-300 ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          }`
+        },
+          React.createElement('button', {
+            onClick: onClose,
+            className: 'absolute top-4 right-4 p-1 text-gray-400 hover:text-gray-600'
+          }, React.createElement(Icon, { name: 'x', size: 20 })),
+          sidebarContent
+        )
+      );
+    }
+
+    // ============================================================
+    // LAYOUT SHELL
+    // ============================================================
+    function AppShell({ children, title, subtitle }) {
+      const { user } = useAuth();
+      const hash = useHashRoute();
+      const { path } = parseRoute(hash);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [searchQuery, setSearchQuery] = useState('');
+
+      return React.createElement('div', { className: 'min-h-screen bg-[#F6F8F6]' },
+        React.createElement(Sidebar, {
+          currentPath: path,
+          onNavigate: (h) => navigate(h),
+          mobileOpen: mobileMenuOpen,
+          onClose: () => setMobileMenuOpen(false)
+        }),
+
+        // Main content
+        React.createElement('main', { className: 'lg:ml-64 min-h-screen flex flex-col' },
+          // Top bar (Desktop & Mobile)
+          React.createElement('header', {
+            className: 'sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-100 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4'
+          },
+            // Left: Mobile Menu Toggle + Search Bar
+            React.createElement('div', { className: 'flex items-center gap-3 flex-1 max-w-md' },
+              React.createElement('button', {
+                onClick: () => setMobileMenuOpen(true),
+                className: 'lg:hidden p-2 text-gray-600 hover:text-brand-green'
+              }, React.createElement(Icon, { name: 'menu', size: 22 })),
+              React.createElement('div', {
+                className: 'flex items-center gap-2.5 bg-[#F2F4F2] px-4 py-2.5 rounded-full w-full border border-transparent focus-within:border-brand-sage/60 focus-within:bg-white transition-all'
+              },
+                React.createElement(Icon, { name: 'search', size: 16, className: 'text-gray-400 flex-shrink-0' }),
+                React.createElement('input', {
+                  type: 'text',
+                  placeholder: 'Search here',
+                  value: searchQuery,
+                  onChange: (e) => setSearchQuery(e.target.value),
+                  className: 'bg-transparent text-xs sm:text-sm text-gray-700 placeholder-gray-400 focus:outline-none w-full'
+                })
+              )
+            ),
+
+            // Right: Notification & Profile Pill
+            React.createElement('div', { className: 'flex items-center gap-3 sm:gap-4' },
+              React.createElement('button', {
+                onClick: () => navigate('#/live'),
+                title: 'Live Chat',
+                className: 'w-9 h-9 rounded-full bg-[#F2F4F2] hover:bg-brand-sage/20 flex items-center justify-center text-gray-600 hover:text-brand-green transition-colors'
+              }, React.createElement(Icon, { name: 'message', size: 17 })),
+
+              React.createElement('button', {
+                title: 'Notifications',
+                className: 'w-9 h-9 rounded-full bg-[#F2F4F2] hover:bg-brand-sage/20 flex items-center justify-center text-gray-600 hover:text-brand-green transition-colors relative'
+              },
+                React.createElement(Icon, { name: 'bell', size: 17 }),
+                React.createElement('span', { className: 'w-2 h-2 rounded-full bg-red-500 absolute top-2 right-2 ring-2 ring-white' })
+              ),
+
+              React.createElement('div', {
+                className: 'flex items-center gap-2.5 pl-3 border-l border-gray-200 cursor-pointer select-none',
+                onClick: () => navigate('#/profile')
+              },
+                React.createElement('div', {
+                  className: 'w-9 h-9 rounded-full bg-brand-sage flex items-center justify-center text-sm font-bold text-brand-forest overflow-hidden ring-2 ring-white shadow-sm'
+                },
+                  user?.avatar_url
+                    ? React.createElement('img', { src: user.avatar_url, alt: user.full_name, className: 'w-full h-full object-cover' })
+                    : (user?.full_name?.charAt(0)?.toUpperCase() || 'M')
+                ),
+                React.createElement('div', { className: 'hidden sm:block text-left' },
+                  React.createElement('p', { className: 'text-xs font-semibold text-gray-800 leading-tight' }, user?.full_name || 'Mary smith'),
+                  React.createElement('p', { className: 'text-[10px] text-gray-400 leading-tight' }, user?.email || 'nfilamini@yahoo.com')
+                )
+              )
+            )
+          ),
+
+          // Page content body
+          React.createElement('div', { className: 'p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto flex-1' },
+            title && React.createElement('div', { className: 'mb-6' },
+              React.createElement('h1', { className: 'text-2xl sm:text-3xl font-bold text-gray-800 font-sans tracking-tight' }, title),
+              subtitle && React.createElement('p', { className: 'text-xs sm:text-sm text-gray-400 mt-0.5' }, subtitle)
+            ),
+            children
+          )
+        )
+      );
+    }
+
+    // ============================================================
+    // LOGIN PAGE
+    // ============================================================
+    function LoginPage() {
+      const { checkAuth, user, setUser } = useAuth();
+      const [step, setStep] = useState('email'); // email | otp | success
+      const [email, setEmail] = useState('');
+      const [otp, setOtp] = useState('');
+      const [loading, setLoading] = useState(false);
+      const [error, setError] = useState('');
+
+      useEffect(() => {
+        if (user) navigate('#/dashboard');
+      }, [user]);
+
+      const requestOtp = async (e) => {
+        e.preventDefault();
+        if (!email.trim()) return;
+        setLoading(true);
+        setError('');
+        try {
+          const d = await apiFetch('/api/student/auth?action=request-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email.trim().toLowerCase() })
+          });
+          setStep('otp');
+        } catch (err) {
+          setError(err.message || 'Could not send login code.');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      const verifyOtp = async (e) => {
+        e.preventDefault();
+        if (!otp.trim()) return;
+        setLoading(true);
+        setError('');
+        try {
+          const res = await apiFetch('/api/student/auth?action=verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: email.trim().toLowerCase(), otp: otp.trim() })
+          });
+          if (res && res.token) {
+            localStorage.setItem('student_token', res.token);
+          }
+          if (res && res.user) {
+            setUser(res.user);
+          }
+          await checkAuth();
+          navigate('#/dashboard');
+        } catch (err) {
+          setError(err.message || 'Invalid or expired code.');
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      return React.createElement('div', {
+        className: 'min-h-screen bg-brand-cream flex items-center justify-center p-4'
+      },
+        React.createElement('div', { className: 'w-full max-w-md fade-in' },
+          // Logo
+          React.createElement('div', { className: 'flex flex-col items-center mb-8' },
+            React.createElement('img', {
+              src: '/images/logo_badge.png?v=3', alt: 'Bhuvan Maps Wellness',
+              className: 'w-20 h-20 rounded-2xl mb-4 shadow-sm'
+            }),
+            React.createElement('h1', { className: 'text-2xl font-semibold text-brand-forest font-serif tracking-widest uppercase' }, 'Student Portal'),
+            React.createElement('p', { className: 'text-sm text-gray-500 mt-1' }, 'Bhuvan Maps Wellness')
+          ),
+          // Card
+          React.createElement('div', { className: 'bg-white rounded-2xl shadow-sm border border-gray-100 p-8' },
+            step === 'email' && React.createElement('form', { onSubmit: requestOtp },
+              React.createElement('h2', { className: 'text-xl font-semibold text-brand-forest mb-1 font-serif' }, 'Welcome back'),
+              React.createElement('p', { className: 'text-sm text-gray-500 mb-6' }, 'Enter your registered email to sign in.'),
+              React.createElement('label', { className: 'block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2' }, 'Email Address'),
+              React.createElement('input', {
+                type: 'email', required: true,
+                value: email, onChange: (e) => setEmail(e.target.value),
+                placeholder: 'your@email.com',
+                className: 'w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-sage focus:border-transparent transition mb-4',
+                autoFocus: true
+              }),
+              error && React.createElement('p', { className: 'text-red-500 text-xs mb-3' }, error),
+              React.createElement('button', {
+                type: 'submit', disabled: loading,
+                className: 'w-full py-3 bg-brand-green text-white rounded-xl text-sm font-semibold hover:bg-brand-forest transition-colors disabled:opacity-50 flex items-center justify-center gap-2'
+              }, loading ? 'Sending...' : 'Send Login Code',
+                !loading && React.createElement(Icon, { name: 'mail', size: 16 })
+              )
+            ),
+
+            step === 'otp' && React.createElement('form', { onSubmit: verifyOtp },
+              React.createElement('h2', { className: 'text-xl font-semibold text-brand-forest mb-1 font-serif' }, 'Check your email'),
+              React.createElement('p', { className: 'text-sm text-gray-500 mb-1' }, 'We sent a 1-click login link and a 6-digit code to:'),
+              React.createElement('p', { className: 'text-sm font-semibold text-brand-green mb-3' }, email),
+              React.createElement('div', { className: 'bg-brand-sage/20 border border-brand-sage/40 rounded-xl p-3 mb-5 text-xs text-brand-forest leading-relaxed' },
+                '✨ 1-Click Login: Tap the instant login button inside your email to sign in immediately without typing!'
+              ),
+              React.createElement('label', { className: 'block text-xs font-medium text-gray-500 uppercase tracking-wider mb-2' }, 'Or Enter 6-Digit Code'),
+              React.createElement('input', {
+                type: 'text', required: true, maxLength: 6,
+                value: otp, onChange: (e) => setOtp(e.target.value.replace(/\D/g, '')),
+                placeholder: '000000',
+                className: 'w-full px-4 py-3 border border-gray-200 rounded-xl text-center text-2xl font-mono tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-brand-sage focus:border-transparent transition mb-4',
+                autoFocus: true
+              }),
+              error && React.createElement('p', { className: 'text-red-500 text-xs mb-3' }, error),
+              React.createElement('button', {
+                type: 'submit', disabled: loading,
+                className: 'w-full py-3 bg-brand-green text-white rounded-xl text-sm font-semibold hover:bg-brand-forest transition-colors disabled:opacity-50'
+              }, loading ? 'Verifying...' : 'Verify & Sign In'),
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => { setStep('email'); setOtp(''); setError(''); },
+                className: 'w-full mt-3 text-xs text-gray-400 hover:text-gray-600 transition-colors'
+              }, '← Use a different email')
+            )
+          )
+        )
+      );
+    }
+
+    // ============================================================
+    // MAGIC LOGIN PAGE (1-Click Instant Email Verification)
+    // ============================================================
+    const verifiedMagicTokens = new Set();
+    let isMagicVerifying = false;
+
+    function MagicLoginPage() {
+      const { checkAuth, setUser, user } = useAuth();
+      const [status, setStatus] = useState('authenticating'); // authenticating | error
+      const [errorMsg, setErrorMsg] = useState('');
+
+      useEffect(() => {
+        const hash = window.location.hash || '';
+        const search = window.location.search || '';
+        const hashQuery = hash.includes('?') ? hash.split('?')[1] : '';
+        const searchQuery = search.replace(/^\?/, '');
+        const combined = new URLSearchParams(searchQuery + '&' + hashQuery);
+        const token = combined.get('token') || combined.get('magic_token');
+        const email = combined.get('email');
+
+        if (!token || !email) {
+          if (user) {
+            window.location.hash = '#/dashboard';
+            return;
+          }
+          setStatus('error');
+          setErrorMsg('Missing or invalid login link parameters.');
+          return;
+        }
+
+        if (verifiedMagicTokens.has(token)) {
+          window.location.hash = '#/dashboard';
+          return;
+        }
+
+        if (isMagicVerifying) return;
+        isMagicVerifying = true;
+
+        (async () => {
+          try {
+            const res = await apiFetch('/api/student/auth?action=verify-magic-token', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token, email: email.trim().toLowerCase() })
+            });
+            verifiedMagicTokens.add(token);
+            if (res && res.token) {
+              localStorage.setItem('student_token', res.token);
+            }
+            if (res && res.user) {
+              setUser(res.user);
+            }
+            await checkAuth();
+            if (window.history && window.history.replaceState) {
+              window.history.replaceState(null, '', '/portal/#/dashboard');
+            }
+            window.location.hash = '#/dashboard';
+          } catch (err) {
+            const localToken = localStorage.getItem('student_token');
+            if (localToken) {
+              try {
+                await checkAuth();
+                window.location.hash = '#/dashboard';
+                return;
+              } catch {}
+            }
+            setStatus('error');
+            setErrorMsg(err.message || 'Login link has expired or has already been used.');
+          } finally {
+            isMagicVerifying = false;
+          }
+        })();
+      }, [checkAuth, setUser, user]);
+
+      return React.createElement('div', {
+        className: 'min-h-screen bg-brand-cream flex items-center justify-center p-4'
+      },
+        React.createElement('div', { className: 'w-full max-w-md bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center fade-in' },
+          status === 'authenticating'
+            ? React.createElement('div', null,
+                React.createElement(LoadingSpinner, null),
+                React.createElement('h2', { className: 'text-xl font-semibold text-brand-forest font-serif mt-4 mb-2' }, 'Authenticating...'),
+                React.createElement('p', { className: 'text-xs text-gray-500' }, 'Verifying your 1-click login link and signing you in.')
+              )
+            : React.createElement('div', null,
+                React.createElement('div', { className: 'w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-3 text-2xl' }, '⚠️'),
+                React.createElement('h2', { className: 'text-xl font-semibold text-brand-forest font-serif mb-2' }, 'Login Link Expired'),
+                React.createElement('p', { className: 'text-xs text-gray-500 mb-6 leading-relaxed' }, errorMsg),
+                React.createElement('button', {
+                  onClick: () => { window.location.hash = '#/login'; },
+                  className: 'px-6 py-3 bg-brand-green text-white text-xs font-semibold rounded-xl hover:bg-brand-forest transition-colors shadow-sm'
+                }, 'Back to Sign In')
+              )
+        )
+      );
+    }
+
+    // ============================================================
+    // DASHBOARD PAGE
+    // ============================================================
+    function DashboardPage() {
+      const { user } = useAuth();
+      const [data, setData] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      const fetchDashboard = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+          const d = await apiFetch('/api/student/dashboard');
+          setData(d);
+        } catch (err) {
+          setError(err.message);
+        } finally {
+          setLoading(false);
+        }
+      }, []);
+
+      useEffect(() => { fetchDashboard(); }, [fetchDashboard]);
+
+      if (loading) return React.createElement(AppShell, null,
+        React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5' },
+          [1,2,3,4,5].map(i => React.createElement(SkeletonCard, { key: i }))
+        )
+      );
+      if (error) return React.createElement(AppShell, null, React.createElement(ErrorState, { message: error, onRetry: fetchDashboard }));
+
+      const firstName = (user?.full_name || 'Student').split(' ')[0];
+      const continueLesson = data?.continue_learning;
+      const programmes = data?.enrolled_programmes || [];
+      const nextSession = data?.upcoming_session;
+      const overallProgress = data?.overall_progress || { completed: 0, total: 0 };
+      const progressPercent = overallProgress.total > 0 ? Math.round((overallProgress.completed / overallProgress.total) * 100) : 0;
+
+      return React.createElement(AppShell, null,
+        React.createElement('div', { className: 'fade-in' },
+          // Bento grid
+          React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5' },
+            // Welcome card — spans 2 cols on xl
+            React.createElement('div', { className: 'xl:col-span-2 bg-gradient-to-br from-brand-forest to-brand-green rounded-2xl p-6 sm:p-8 text-white card-hover' },
+              React.createElement('p', { className: 'text-brand-sage/80 text-xs uppercase tracking-widest mb-1 font-sans' }, 'Welcome back'),
+              React.createElement('h2', { className: 'text-3xl sm:text-4xl font-semibold font-serif mb-2' }, `Namaste, ${firstName}`),
+              React.createElement('p', { className: 'text-brand-sage/70 text-sm max-w-md' },
+                'Continue your yogic journey. Your practice awaits.'
+              )
+            ),
+
+            // Overall Progress card
+            React.createElement('div', { className: 'bg-white rounded-2xl p-6 border border-gray-100 card-hover flex flex-col items-center justify-center' },
+              React.createElement('p', { className: 'text-xs text-gray-400 uppercase tracking-wider mb-3 font-sans' }, 'Overall Progress'),
+              React.createElement(RadialProgress, { percent: progressPercent, size: 90 }),
+              React.createElement('p', { className: 'text-sm text-gray-600 mt-3 font-sans' },
+                `${overallProgress.completed} of ${overallProgress.total} lessons`
+              )
+            ),
+
+            // Continue Learning card
+            continueLesson ? React.createElement('div', {
+              className: 'bg-white rounded-2xl p-6 border border-gray-100 card-hover cursor-pointer',
+              onClick: () => navigate(`#/lesson/${continueLesson.lesson_id}`)
+            },
+              React.createElement('p', { className: 'text-xs text-gray-400 uppercase tracking-wider mb-3 font-sans' }, 'Continue Learning'),
+              continueLesson.thumbnail_url && React.createElement('div', {
+                className: 'w-full h-32 rounded-xl bg-brand-mint mb-3 overflow-hidden'
+              },
+                React.createElement('img', {
+                  src: continueLesson.thumbnail_url, alt: '',
+                  className: 'w-full h-full object-cover'
+                })
+              ),
+              React.createElement('h3', { className: 'text-base font-semibold text-brand-forest mb-2 font-serif line-clamp-2' }, continueLesson.lesson_title || 'Untitled Lesson'),
+              React.createElement(ProgressBar, { percent: continueLesson.progress_percent || 0 }),
+              React.createElement('div', { className: 'flex items-center justify-between mt-3' },
+                React.createElement('span', { className: 'text-xs text-gray-400' }, `${Math.round(continueLesson.progress_percent || 0)}% complete`),
+                React.createElement('span', { className: 'text-xs font-medium text-brand-green flex items-center gap-1' },
+                  'Continue ', React.createElement(Icon, { name: 'chevronRight', size: 14 })
+                )
+              )
+            ) : React.createElement('div', { className: 'bg-white rounded-2xl p-6 border border-gray-100 flex items-center justify-center' },
+              React.createElement(EmptyState, { icon: '🎬', title: 'No lessons started', subtitle: 'Browse programmes to begin' })
+            ),
+
+            // Enrolled Programmes
+            React.createElement('div', { className: 'bg-white rounded-2xl p-6 border border-gray-100 card-hover' },
+              React.createElement('p', { className: 'text-xs text-gray-400 uppercase tracking-wider mb-4 font-sans' }, 'Enrolled Programmes'),
+              programmes.length === 0
+                ? React.createElement(EmptyState, { icon: '📚', title: 'No programmes yet' })
+                : React.createElement('div', { className: 'space-y-3' },
+                    programmes.slice(0, 3).map((prog, i) =>
+                      React.createElement('div', {
+                        key: i,
+                        className: 'flex items-center gap-3 cursor-pointer hover:bg-brand-cream rounded-lg p-2 -mx-2 transition-colors',
+                        onClick: () => navigate(`#/programme/${prog.slug}`)
+                      },
+                        React.createElement(RadialProgress, {
+                          percent: prog.progress_percent || 0, size: 44, strokeWidth: 4
+                        }),
+                        React.createElement('div', { className: 'flex-1 min-w-0' },
+                          React.createElement('p', { className: 'text-sm font-medium text-gray-700 truncate' }, prog.title),
+                          React.createElement('p', { className: 'text-xs text-gray-400' },
+                            prog.discipline || 'Programme'
+                          )
+                        )
+                      )
+                    ),
+                    programmes.length > 3 && React.createElement('button', {
+                      onClick: () => navigate('#/programmes'),
+                      className: 'text-xs text-brand-green font-medium mt-2 hover:underline'
+                    }, `View all ${programmes.length} programmes →`)
+                  )
+            ),
+
+            // Upcoming Live Session
+            React.createElement('div', { className: 'bg-white rounded-2xl p-6 border border-gray-100 card-hover' },
+              React.createElement('p', { className: 'text-xs text-gray-400 uppercase tracking-wider mb-3 font-sans' }, 'Upcoming Live Session'),
+              nextSession ? React.createElement('div', null,
+                React.createElement('div', { className: 'flex items-center gap-2 mb-3' },
+                  React.createElement('div', { className: 'w-3 h-3 bg-green-400 rounded-full animate-pulse' }),
+                  React.createElement('span', { className: 'text-sm font-medium text-gray-700' }, nextSession.title || 'Morning Yoga Class')
+                ),
+                React.createElement('div', { className: 'flex items-center gap-4 text-xs text-gray-500 mb-4' },
+                  React.createElement('span', { className: 'flex items-center gap-1' },
+                    React.createElement(Icon, { name: 'calendar', size: 14 }),
+                    nextSession.starts_at ? formatDate(nextSession.starts_at) : 'Daily'
+                  ),
+                  React.createElement('span', { className: 'flex items-center gap-1' },
+                    React.createElement(Icon, { name: 'clock', size: 14 }),
+                    nextSession.starts_at
+                      ? formatTime(nextSession.starts_at)
+                      : `${nextSession.start_time || '05:45'} IST`
+                  )
+                ),
+                React.createElement('a', {
+                  href: nextSession.meet_link || 'https://meet.google.com/qmv-bhuvan-yoga',
+                  target: '_blank', rel: 'noopener noreferrer',
+                  className: 'inline-flex items-center gap-2 px-4 py-2 bg-brand-green text-white rounded-lg text-sm font-medium hover:bg-brand-forest transition-colors'
+                }, React.createElement(Icon, { name: 'video', size: 16 }), 'Join Google Meet')
+              ) : React.createElement(EmptyState, { icon: '📅', title: 'No upcoming sessions', subtitle: 'Check back soon!' })
+            )
+          )
+        )
+      );
+    }
+
+    // ============================================================
+    // TRAININGS PAGE (4-Column Responsive Grid matching Image 2)
+    // ============================================================
+    function TrainingsPage() {
+      const [filter, setFilter] = useState('Beginner');
+      const [durationFilter, setDurationFilter] = useState('all');
+      const [selectedTraining, setSelectedTraining] = useState(null);
+      const [favorites, setFavorites] = useState(() => {
+        try {
+          return JSON.parse(localStorage.getItem('student_favorites') || '[]');
+        } catch { return ['trn-2', 'trn-4']; }
+      });
+
+      const toggleFavorite = (id, e) => {
+        e && e.stopPropagation();
+        setFavorites(prev => {
+          const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
+          try { localStorage.setItem('student_favorites', JSON.stringify(next)); } catch {}
+          return next;
+        });
+      };
+
+      const trainings = [
+        {
+          id: 'trn-1',
+          title: 'Strength & Conditioning',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#EDE9FE]',
+          image: '/images/class_power.jpg',
+          category: 'Strength',
+          description: 'A focused dynamic conditioning sequence designed to build core endurance, shoulder stability, and foundational strength.',
+          instructor: 'Bhuvan',
+          calories: '110 kcal'
+        },
+        {
+          id: 'trn-2',
+          title: 'Power Yoga Flow',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#E0F2FE]',
+          image: '/images/benefits_wheel_pose.jpg',
+          category: 'Flexibility',
+          description: 'Energizing Vinyasa transitions harmonizing breath with movement to unlock spine mobility and invigorate your nervous system.',
+          instructor: 'Bhuvan',
+          calories: '125 kcal'
+        },
+        {
+          id: 'trn-3',
+          title: 'High - Intensity Interval',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#E0F7FA]',
+          image: '/images/class_vinyasa.jpg',
+          category: 'Cardio',
+          description: 'Interval-paced yogic drills to elevate heart rate, stimulate cardiovascular endurance, and burn calories with functional postures.',
+          instructor: 'Bhuvan',
+          calories: '140 kcal'
+        },
+        {
+          id: 'trn-4',
+          title: 'Pilates Reformer Class',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#D1FAE5]',
+          image: '/images/gallery/bhuvan_gallery_05.jpg',
+          category: 'Core',
+          description: 'Controlled resistance mat practice inspired by classical reformer techniques for deep pelvic and transverse abdominal alignment.',
+          instructor: 'Bhuvan',
+          calories: '95 kcal'
+        },
+        {
+          id: 'trn-5',
+          title: 'Functional Core Training',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#FEF3C7]',
+          image: '/images/benefits_prayer_pose.jpg',
+          category: 'Core',
+          description: 'Isometric holds and rotational core stabilizers that protect the lumbar spine and cultivate lasting postural poise.',
+          instructor: 'Bhuvan',
+          calories: '105 kcal'
+        },
+        {
+          id: 'trn-6',
+          title: 'Calisthenics Strength Training',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#FCE7F3]',
+          image: '/images/gallery/bhuvan_gallery_08.jpg',
+          category: 'Strength',
+          description: 'Bodyweight resistance techniques focusing on full-body tension, wrist conditioning, and upper-body suspension control.',
+          instructor: 'Bhuvan',
+          calories: '130 kcal'
+        },
+        {
+          id: 'trn-7',
+          title: 'Yoga for Stress Relief',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#EDE9FE]',
+          image: '/images/hero_bhuvan_meditation.jpg',
+          category: 'Mindfulness',
+          description: 'Restorative hip openers and conscious somatic grounding to calm the vagus nerve and dissolve accumulated tension.',
+          instructor: 'Bhuvan',
+          calories: '75 kcal'
+        },
+        {
+          id: 'trn-8',
+          title: 'Body Sculpting Circuit',
+          level: 'Beginner',
+          duration: '12 min',
+          durationMinutes: 12,
+          bgClass: 'bg-[#FFEDD5]',
+          image: '/images/gallery/bhuvan_gallery_12.jpg',
+          category: 'Strength',
+          description: 'Continuous total-body muscular activation utilizing low-impact, high-efficiency classical asana variations.',
+          instructor: 'Bhuvan',
+          calories: '115 kcal'
+        },
+        {
+          id: 'trn-9',
+          title: 'Morning Sun Salutations',
+          level: 'Beginner',
+          duration: '15 min',
+          durationMinutes: 15,
+          bgClass: 'bg-[#ECFDF5]',
+          image: '/images/class_beginner.jpg',
+          category: 'Flexibility',
+          description: 'The sacred 12-step Surya Namaskar cycle practiced with rhythmic breath synchronization to awaken vital prana.',
+          instructor: 'Bhuvan',
+          calories: '90 kcal'
+        },
+        {
+          id: 'trn-10',
+          title: 'Pranayama & Breathwork',
+          level: 'Beginner',
+          duration: '10 min',
+          durationMinutes: 10,
+          bgClass: 'bg-[#FFE4E6]',
+          image: '/images/contact_lotus_meditation.jpg',
+          category: 'Mindfulness',
+          description: 'Nadi Shodhana and Kapalabhati practices to cleanse subtle energy channels and enhance mental concentration.',
+          instructor: 'Bhuvan',
+          calories: '50 kcal'
+        },
+        {
+          id: 'trn-11',
+          title: 'Hatha Alignment Essentials',
+          level: 'Medium',
+          duration: '20 min',
+          durationMinutes: 20,
+          bgClass: 'bg-[#F3E8FF]',
+          image: '/images/class_hatha.jpg',
+          category: 'Alignment',
+          description: 'Meticulous anatomical breakdown of standing triangles, warriors, and balanced counter-postures.',
+          instructor: 'Bhuvan',
+          calories: '120 kcal'
+        },
+        {
+          id: 'trn-12',
+          title: 'Ashtanga Primary Standing',
+          level: 'Advanced',
+          duration: '25 min',
+          durationMinutes: 25,
+          bgClass: 'bg-[#CCFBF1]',
+          image: '/images/gallery/bhuvan_gallery_14.jpg',
+          category: 'Ashtanga',
+          description: 'Traditional Mysore-style standing sequence linking Drishti, Ujjayi breath, and bandhas for mental focus.',
+          instructor: 'Bhuvan',
+          calories: '160 kcal'
+        }
+      ];
+
+      const filteredTrainings = trainings.filter(item => {
+        if (filter !== 'all' && filter !== 'Clear All') {
+          if (filter === 'Beginner' && item.level !== 'Beginner') return false;
+          if (filter === 'Medium' && item.level !== 'Medium') return false;
+          if (filter === 'Advanced' && item.level !== 'Advanced') return false;
+        }
+        if (durationFilter === '10-20' && (item.durationMinutes < 10 || item.durationMinutes > 20)) return false;
+        if (durationFilter === '20-40' && (item.durationMinutes < 20 || item.durationMinutes > 40)) return false;
+        return true;
+      });
+
+      return React.createElement(AppShell, null,
+        React.createElement('div', { className: 'fade-in space-y-6' },
+          // Header
+          React.createElement('div', null,
+            React.createElement('h1', { className: 'text-2xl sm:text-3xl font-bold text-gray-800 font-sans tracking-tight' }, 'Trainings'),
+            React.createElement('p', { className: 'text-xs sm:text-sm text-gray-400 mt-0.5' }, 'Here is your daily activities& reports')
+          ),
+
+          // Filter bar matching Mockup Image 2
+          React.createElement('div', { className: 'bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-4' },
+            React.createElement('h3', { className: 'text-base font-bold text-gray-800 tracking-tight' }, 'All Trainings'),
+            React.createElement('div', { className: 'flex flex-wrap items-center gap-2' },
+              // Clear All pill
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => { setFilter('all'); setDurationFilter('all'); },
+                className: `px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
+                  filter === 'all' && durationFilter === 'all'
+                    ? 'bg-gray-800 text-white shadow-sm'
+                    : 'text-gray-400 hover:text-gray-700 hover:bg-gray-100'
+                }`
+              }, 'Clear All'),
+
+              // Beginner pill (active green in mockup)
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => setFilter(filter === 'Beginner' ? 'all' : 'Beginner'),
+                className: `px-5 py-2 rounded-full text-xs font-semibold transition-all shadow-sm ${
+                  filter === 'Beginner'
+                    ? 'bg-[#10B981] text-white shadow-emerald-500/20'
+                    : 'bg-[#F2F4F2] text-gray-600 hover:bg-gray-200'
+                }`
+              }, 'Beginner'),
+
+              // Medium pill
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => setFilter(filter === 'Medium' ? 'all' : 'Medium'),
+                className: `px-5 py-2 rounded-full text-xs font-semibold transition-all ${
+                  filter === 'Medium'
+                    ? 'bg-[#10B981] text-white shadow-emerald-500/20'
+                    : 'bg-[#F2F4F2] text-gray-600 hover:bg-gray-200'
+                }`
+              }, 'Medium'),
+
+              // Advanced pill
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => setFilter(filter === 'Advanced' ? 'all' : 'Advanced'),
+                className: `px-5 py-2 rounded-full text-xs font-semibold transition-all ${
+                  filter === 'Advanced'
+                    ? 'bg-[#10B981] text-white shadow-emerald-500/20'
+                    : 'bg-[#F2F4F2] text-gray-600 hover:bg-gray-200'
+                }`
+              }, 'Advanved'),
+
+              // 10-20 min pill
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => setDurationFilter(durationFilter === '10-20' ? 'all' : '10-20'),
+                className: `px-5 py-2 rounded-full text-xs font-semibold transition-all ${
+                  durationFilter === '10-20'
+                    ? 'bg-[#10B981] text-white shadow-emerald-500/20'
+                    : 'bg-[#F2F4F2] text-gray-600 hover:bg-gray-200'
+                }`
+              }, '10-20 min'),
+
+              // 20-40 min pill
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => setDurationFilter(durationFilter === '20-40' ? 'all' : '20-40'),
+                className: `px-5 py-2 rounded-full text-xs font-semibold transition-all ${
+                  durationFilter === '20-40'
+                    ? 'bg-[#10B981] text-white shadow-emerald-500/20'
+                    : 'bg-[#F2F4F2] text-gray-600 hover:bg-gray-200'
+                }`
+              }, '20-40 min')
+            )
+          ),
+
+          // 4-Column Responsive Grid (12 Cards matching Image 2)
+          React.createElement('div', { className: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5' },
+            filteredTrainings.map(t => {
+              const isFav = favorites.includes(t.id);
+              return React.createElement('div', {
+                key: t.id,
+                onClick: () => setSelectedTraining(t),
+                className: 'bg-white rounded-3xl p-3 shadow-sm border border-gray-100 hover:shadow-md transition-all group cursor-pointer flex flex-col justify-between'
+              },
+                // Image frame with pastel container
+                React.createElement('div', {
+                  className: `${t.bgClass} rounded-2xl h-52 relative overflow-hidden flex items-center justify-center mb-3.5 transition-transform duration-300 group-hover:scale-[1.01]`
+                },
+                  React.createElement('img', {
+                    src: t.image,
+                    alt: t.title,
+                    className: 'w-full h-full object-cover mix-blend-multiply opacity-95 transition-transform duration-300 group-hover:scale-105'
+                  }),
+                  // Heart toggle button
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: (e) => toggleFavorite(t.id, e),
+                    title: isFav ? 'Remove from favorites' : 'Add to favorites',
+                    className: 'w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center absolute top-2.5 right-2.5 shadow-sm hover:scale-110 active:scale-90 transition-all'
+                  },
+                    React.createElement(Icon, {
+                      name: isFav ? 'heartFilled' : 'heart',
+                      size: 15,
+                      className: isFav ? 'text-red-500' : 'text-gray-400 hover:text-red-400'
+                    })
+                  )
+                ),
+
+                // Card details
+                React.createElement('div', { className: 'px-1 pb-1' },
+                  React.createElement('h4', { className: 'text-sm font-bold text-gray-800 group-hover:text-brand-green transition-colors leading-snug line-clamp-1' }, t.title),
+                  React.createElement('p', { className: 'text-xs text-gray-400 font-medium mt-1' }, `${t.level} • ${t.duration}`)
+                )
+              );
+            })
+          ),
+
+          // Modal for Training Details
+          selectedTraining && React.createElement('div', {
+            className: 'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4',
+            onClick: () => setSelectedTraining(null)
+          },
+            React.createElement('div', {
+              className: 'bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 fade-in relative',
+              onClick: (e) => e.stopPropagation()
+            },
+              // Close button
+              React.createElement('button', {
+                type: 'button',
+                onClick: () => setSelectedTraining(null),
+                className: 'w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-500 absolute top-4 right-4'
+              }, React.createElement(Icon, { name: 'x', size: 16 })),
+
+              // Modal visual frame
+              React.createElement('div', { className: `${selectedTraining.bgClass} rounded-2xl h-48 overflow-hidden relative flex items-center justify-center` },
+                React.createElement('img', { src: selectedTraining.image, alt: selectedTraining.title, className: 'w-full h-full object-cover mix-blend-multiply' }),
+                React.createElement('span', { className: 'absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-bold px-3 py-1 rounded-full' },
+                  selectedTraining.level
+                )
+              ),
+
+              React.createElement('div', null,
+                React.createElement('h3', { className: 'text-xl font-bold text-gray-800 font-serif' }, selectedTraining.title),
+                React.createElement('div', { className: 'flex items-center gap-3 text-xs text-gray-500 mt-1' },
+                  React.createElement('span', null, `⏱ ${selectedTraining.duration}`),
+                  React.createElement('span', null, `🔥 ${selectedTraining.calories}`),
+                  React.createElement('span', null, `🧘 Instructor: ${selectedTraining.instructor}`)
+                ),
+                React.createElement('p', { className: 'text-xs text-gray-600 mt-3 leading-relaxed' }, selectedTraining.description)
+              ),
+
+              React.createElement('div', { className: 'flex items-center gap-3 pt-2' },
+                React.createElement('button', {
+                  type: 'button',
+                  onClick: () => {
+                    setSelectedTraining(null);
+                    navigate('#/activity');
+                  },
+                  className: 'flex-1 py-3 bg-[#10B981] hover:bg-emerald-600 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-emerald-500/20'
+                }, 'Start Practice Now'),
+                React.createElement('button', {
+                  type: 'button',
+                  onClick: () => setSelectedTraining(null),
+                  className: 'px-5 py-3 border border-gray-200 text-gray-600 hover:bg-gray-50 rounded-2xl text-xs font-semibold'
+                }, 'Close')
+              )
+            )
+          )
+        )
+      );
+    }
+
+    // Alias for curriculum navigation
+    function ProgrammesPage() {
+      return React.createElement(TrainingsPage);
+    }
+
+    // ============================================================
+    // PROGRAMME DETAIL PAGE
+    // ============================================================
+    function ProgrammeDetailPage({ slug }) {
+      const [programme, setProgramme] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+      const [openModules, setOpenModules] = useState({});
+
+      const fetchData = useCallback(async () => {
+        setLoading(true); setError(null);
+        try {
+          const d = await apiFetch(`/api/student/programmes?slug=${encodeURIComponent(slug)}`);
+          setProgramme(d.programme || d);
+          // Auto-open first module
+          const modules = (d.programme || d)?.modules || [];
+          if (modules.length > 0) setOpenModules({ [modules[0].id]: true });
+        } catch (err) { setError(err.message); }
+        finally { setLoading(false); }
+      }, [slug]);
+
+      useEffect(() => { fetchData(); }, [fetchData]);
+
+      const toggleModule = (id) => {
+        setOpenModules(prev => ({ ...prev, [id]: !prev[id] }));
+      };
+
+      if (loading) return React.createElement(AppShell, null, React.createElement(LoadingSpinner));
+      if (error) return React.createElement(AppShell, null, React.createElement(ErrorState, { message: error, onRetry: fetchData }));
+      if (!programme) return React.createElement(AppShell, null, React.createElement(EmptyState, { title: 'Programme not found' }));
+
+      const modules = programme.modules || [];
+
+      return React.createElement(AppShell, null,
+        React.createElement('div', { className: 'fade-in' },
+          // Back button
+          React.createElement('button', {
+            onClick: () => navigate('#/programmes'),
+            className: 'flex items-center gap-1 text-sm text-gray-500 hover:text-brand-green mb-5 transition-colors'
+          }, React.createElement(Icon, { name: 'chevronLeft', size: 16 }), 'Back to Programmes'),
+
+          // Programme hero
+          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-100 overflow-hidden mb-6' },
+            programme.thumbnail_url && React.createElement('div', { className: 'h-48 sm:h-56 overflow-hidden' },
+              React.createElement('img', { src: programme.thumbnail_url, alt: programme.title, className: 'w-full h-full object-cover' })
+            ),
+            React.createElement('div', { className: 'p-6' },
+              programme.discipline && React.createElement('span', {
+                className: 'inline-block text-[10px] font-semibold uppercase tracking-wider bg-brand-mint text-brand-green px-2 py-0.5 rounded-full mb-2'
+              }, programme.discipline),
+              React.createElement('h2', { className: 'text-2xl sm:text-3xl font-semibold text-brand-forest font-serif mb-2' }, programme.title),
+              programme.description && React.createElement('p', { className: 'text-sm text-gray-500 leading-relaxed max-w-2xl' }, programme.description),
+              React.createElement('div', { className: 'mt-4' },
+                React.createElement(ProgressBar, { percent: programme.progress_percent || 0, height: 'h-2.5' }),
+                React.createElement('p', { className: 'text-xs text-gray-400 mt-2' }, `${Math.round(programme.progress_percent || 0)}% complete`)
+              )
+            )
+          ),
+
+          // Module accordion
+          modules.length === 0
+            ? React.createElement(EmptyState, { icon: '📦', title: 'No modules yet', subtitle: 'Content is being prepared.' })
+            : React.createElement('div', { className: 'space-y-3' },
+                modules.map((mod, mi) =>
+                  React.createElement('div', {
+                    key: mod.id,
+                    className: 'bg-white rounded-2xl border border-gray-100 overflow-hidden'
+                  },
+                    // Module header
+                    React.createElement('button', {
+                      onClick: () => toggleModule(mod.id),
+                      className: 'w-full flex items-center justify-between p-5 hover:bg-brand-cream/50 transition-colors text-left'
+                    },
+                      React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('span', { className: 'w-8 h-8 bg-brand-mint rounded-lg flex items-center justify-center text-sm font-semibold text-brand-green' }, mi + 1),
+                        React.createElement('div', null,
+                          React.createElement('h3', { className: 'text-base font-semibold text-gray-800' }, mod.title),
+                          React.createElement('p', { className: 'text-xs text-gray-400' }, `${(mod.lessons || []).length} lessons`)
+                        )
+                      ),
+                      React.createElement('div', {
+                        className: `transform transition-transform ${openModules[mod.id] ? 'rotate-180' : ''}`
+                      }, React.createElement(Icon, { name: 'chevronDown', size: 18, className: 'text-gray-400' }))
+                    ),
+                    // Lessons list
+                    React.createElement('div', { className: `accordion-content ${openModules[mod.id] ? 'open' : ''}` },
+                      React.createElement('div', { className: 'border-t border-gray-50 px-5 pb-4' },
+                        (mod.lessons || []).map((lesson, li) => {
+                          const status = lesson.status || 'available'; // completed, available, locked
+                          return React.createElement('div', {
+                            key: lesson.id,
+                            className: `flex items-center gap-3 py-3 ${li < (mod.lessons.length - 1) ? 'border-b border-gray-50' : ''} ${
+                              status === 'locked' ? 'opacity-50' : 'cursor-pointer hover:bg-brand-cream/50 -mx-2 px-2 rounded-lg'
+                            } transition-colors`,
+                            onClick: status !== 'locked' ? () => navigate(`#/lesson/${lesson.id}`) : undefined
+                          },
+                            // Status icon
+                            React.createElement('div', {
+                              className: `w-8 h-8 rounded-full flex items-center justify-center ${
+                                status === 'completed' ? 'bg-green-100 text-green-600' :
+                                status === 'locked' ? 'bg-gray-100 text-gray-400' :
+                                'bg-brand-mint text-brand-green'
+                              }`
+                            },
+                              React.createElement(Icon, {
+                                name: status === 'completed' ? 'check' : status === 'locked' ? 'lock' : 'play',
+                                size: 14
+                              })
+                            ),
+                            // Lesson info
+                            React.createElement('div', { className: 'flex-1 min-w-0' },
+                              React.createElement('p', { className: `text-sm ${status === 'completed' ? 'text-gray-500' : 'text-gray-700'} truncate` }, lesson.title),
+                              React.createElement('p', { className: 'text-xs text-gray-400' },
+                                formatDuration(lesson.duration_seconds)
+                              )
+                            ),
+                            // Right indicator
+                            status !== 'locked' && React.createElement(Icon, {
+                              name: 'chevronRight', size: 16, className: 'text-gray-300'
+                            })
+                          );
+                        })
+                      )
+                    )
+                  )
+                )
+              )
+        )
+      );
+    }
+
+    // ============================================================
+    // VIDEO PLAYER PAGE
+    // ============================================================
+    function VideoPlayerPage({ lessonId }) {
+      const [lesson, setLesson] = useState(null);
+      const [videoUrl, setVideoUrl] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+      const [marking, setMarking] = useState(false);
+      const videoRef = useRef(null);
+      const progressTimer = useRef(null);
+
+      const fetchLesson = useCallback(async () => {
+        setLoading(true); setError(null);
+        try {
+          // Get lesson details + video token
+          const tokenData = await apiFetch(`/api/student/video-token?lesson_id=${lessonId}`);
+          setLesson(tokenData.lesson || tokenData);
+          if (tokenData.playback_url) {
+            setVideoUrl(tokenData.playback_url);
+          } else if (tokenData.token) {
+            setVideoUrl(`/api/secure-video?lesson_id=${encodeURIComponent(lessonId)}&expires=${tokenData.expires}&token=${tokenData.token}`);
+          } else if (tokenData.video_url) {
+            setVideoUrl(tokenData.video_url);
+          }
+        } catch (err) { setError(err.message); }
+        finally { setLoading(false); }
+      }, [lessonId]);
+
+      useEffect(() => { fetchLesson(); }, [fetchLesson]);
+
+      // Save progress every 10 seconds
+      useEffect(() => {
+        const saveProgress = () => {
+          const video = videoRef.current;
+          if (!video || video.paused || !video.duration) return;
+          const pct = Math.round((video.currentTime / video.duration) * 100);
+          apiFetch('/api/student/progress', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              lesson_id: lessonId,
+              progress_percent: pct,
+              last_position_seconds: Math.floor(video.currentTime)
+            })
+          }).catch(() => {});
+        };
+
+        progressTimer.current = setInterval(saveProgress, 10000);
+        return () => clearInterval(progressTimer.current);
+      }, [lessonId]);
+
+      const markComplete = async () => {
+        setMarking(true);
+        try {
+          await apiFetch('/api/student/progress?action=complete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ lesson_id: lessonId })
+          });
+          setLesson(prev => prev ? { ...prev, status: 'completed' } : prev);
+        } catch {}
+        finally { setMarking(false); }
+      };
+
+      if (loading) return React.createElement(AppShell, null, React.createElement(LoadingSpinner));
+      if (error) return React.createElement(AppShell, null, React.createElement(ErrorState, { message: error, onRetry: fetchLesson }));
+
+      return React.createElement(AppShell, null,
+        React.createElement('div', { className: 'fade-in max-w-4xl mx-auto' },
+          // Back button
+          React.createElement('button', {
+            onClick: () => window.history.back(),
+            className: 'flex items-center gap-1 text-sm text-gray-500 hover:text-brand-green mb-4 transition-colors'
+          }, React.createElement(Icon, { name: 'chevronLeft', size: 16 }), 'Back'),
+
+          // Video player
+          React.createElement('div', { className: 'video-container mb-5', onContextMenu: e => e.preventDefault() },
+            videoUrl
+              ? React.createElement('video', {
+                  ref: videoRef,
+                  src: videoUrl,
+                  controls: true,
+                  autoPlay: false,
+                  playsInline: true,
+                  controlsList: 'nodownload',
+                  disablePictureInPicture: true,
+                  onContextMenu: e => e.preventDefault(),
+                  className: 'rounded-xl'
+                })
+              : React.createElement('div', { className: 'absolute inset-0 flex items-center justify-center text-white' },
+                  React.createElement('p', null, 'Video not available')
+                )
+          ),
+
+          // Lesson info
+          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-100 p-6' },
+            React.createElement('div', { className: 'flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4' },
+              React.createElement('div', null,
+                React.createElement('h2', { className: 'text-xl sm:text-2xl font-semibold text-brand-forest font-serif mb-2' }, lesson?.title || 'Lesson'),
+                lesson?.description && React.createElement('p', { className: 'text-sm text-gray-500 leading-relaxed' }, lesson.description),
+                lesson?.duration_seconds && React.createElement('p', { className: 'text-xs text-gray-400 mt-2 flex items-center gap-1' },
+                  React.createElement(Icon, { name: 'clock', size: 14 }),
+                  formatDuration(lesson.duration_seconds)
+                )
+              ),
+              lesson?.status !== 'completed' && React.createElement('button', {
+                onClick: markComplete,
+                disabled: marking,
+                className: 'flex-shrink-0 px-5 py-2.5 bg-brand-green text-white rounded-xl text-sm font-semibold hover:bg-brand-forest transition-colors disabled:opacity-50 flex items-center gap-2'
+              }, React.createElement(Icon, { name: 'check', size: 16 }), marking ? 'Marking...' : 'Mark Complete')
+            ),
+            lesson?.status === 'completed' && React.createElement('div', {
+              className: 'mt-4 flex items-center gap-2 text-green-600 bg-green-50 px-4 py-2 rounded-lg'
+            },
+              React.createElement(Icon, { name: 'check', size: 18 }),
+              React.createElement('span', { className: 'text-sm font-medium' }, 'Lesson Completed ✓')
+            )
+          )
+        )
+      );
+    }
+
+    // ============================================================
+    // LIVE SESSIONS PAGE
+    // ============================================================
+    function LiveSessionsPage() {
+      const [sessions, setSessions] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      const fetchData = useCallback(async () => {
+        setLoading(true); setError(null);
+        try {
+          const d = await apiFetch('/api/student/live-sessions');
+          setSessions(d.sessions || d || []);
+        } catch (err) { setError(err.message); }
+        finally { setLoading(false); }
+      }, []);
+
+      useEffect(() => { fetchData(); }, [fetchData]);
+
+      if (loading) return React.createElement(AppShell, { title: 'Live Sessions' }, React.createElement(LoadingSpinner));
+      if (error) return React.createElement(AppShell, { title: 'Live Sessions' }, React.createElement(ErrorState, { message: error, onRetry: fetchData }));
+
+      return React.createElement(AppShell, { title: 'Live Sessions' },
+        sessions.length === 0
+          ? React.createElement(EmptyState, { icon: '📡', title: 'No upcoming sessions', subtitle: 'Live sessions will appear here when scheduled.' })
+          : React.createElement('div', { className: 'space-y-4 fade-in' },
+              sessions.map((session, i) =>
+                React.createElement('div', {
+                  key: i,
+                  className: 'bg-white rounded-2xl border border-gray-100 p-6 card-hover'
+                },
+                  React.createElement('div', { className: 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4' },
+                    React.createElement('div', null,
+                      React.createElement('div', { className: 'flex items-center gap-2 mb-2' },
+                        React.createElement('div', { className: 'w-3 h-3 bg-green-400 rounded-full animate-pulse' }),
+                        React.createElement('h3', { className: 'text-lg font-semibold text-brand-forest font-serif' }, session.title || 'Morning Yoga Class')
+                      ),
+                      React.createElement('div', { className: 'flex items-center gap-4 text-sm text-gray-500' },
+                        React.createElement('span', { className: 'flex items-center gap-1' },
+                          React.createElement(Icon, { name: 'calendar', size: 15 }),
+                          session.starts_at ? formatDate(session.starts_at) : 'Daily'
+                        ),
+                        React.createElement('span', { className: 'flex items-center gap-1' },
+                          React.createElement(Icon, { name: 'clock', size: 15 }),
+                          session.starts_at
+                            ? formatTime(session.starts_at)
+                            : `${session.start_time || '05:45'} IST`
+                        )
+                      )
+                    ),
+                    React.createElement('a', {
+                      href: session.meet_link || 'https://meet.google.com/qmv-bhuvan-yoga',
+                      target: '_blank', rel: 'noopener noreferrer',
+                      className: 'inline-flex items-center gap-2 px-5 py-2.5 bg-brand-green text-white rounded-xl text-sm font-semibold hover:bg-brand-forest transition-colors'
+                    }, React.createElement(Icon, { name: 'video', size: 16 }), 'Join Class')
+                  )
+                )
+              )
+            )
+      );
+    }
+
+    // ============================================================
+    // PROGRESS PAGE
+    // ============================================================
+    function ProgressPage() {
+      const [data, setData] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+
+      const fetchData = useCallback(async () => {
+        setLoading(true); setError(null);
+        try {
+          const d = await apiFetch('/api/student/progress');
+          setData(d);
+        } catch (err) { setError(err.message); }
+        finally { setLoading(false); }
+      }, []);
+
+      useEffect(() => { fetchData(); }, [fetchData]);
+
+      if (loading) return React.createElement(AppShell, { title: 'My Progress' }, React.createElement(LoadingSpinner));
+      if (error) return React.createElement(AppShell, { title: 'My Progress' }, React.createElement(ErrorState, { message: error, onRetry: fetchData }));
+
+      const completed = data?.completed_lessons || [];
+      const stats = data?.stats || { completed: 0, total: 0 };
+
+      return React.createElement(AppShell, { title: 'My Progress' },
+        React.createElement('div', { className: 'fade-in' },
+          // Stats card
+          React.createElement('div', { className: 'bg-white rounded-2xl border border-gray-100 p-6 mb-6 flex flex-col sm:flex-row items-center gap-6' },
+            React.createElement(RadialProgress, {
+              percent: stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0,
+              size: 100, strokeWidth: 7
+            }),
+            React.createElement('div', null,
+              React.createElement('h3', { className: 'text-xl font-semibold text-brand-forest font-serif mb-1' },
+                `${stats.completed} of ${stats.total} Lessons Completed`
+              ),
+              React.createElement('p', { className: 'text-sm text-gray-500' }, 'Keep up the great practice! 🧘')
+            )
+          ),
+
+          // Completed lessons list
+          React.createElement('h3', { className: 'text-lg font-semibold text-gray-700 mb-4 font-serif' }, 'Completed Lessons'),
+          completed.length === 0
+            ? React.createElement(EmptyState, { icon: '🏆', title: 'No completed lessons yet', subtitle: 'Start a programme to track your progress.' })
+            : React.createElement('div', { className: 'space-y-2' },
+                completed.map((lesson, i) =>
+                  React.createElement('div', {
+                    key: i,
+                    className: 'bg-white rounded-xl border border-gray-100 p-4 flex items-center gap-3'
+                  },
+                    React.createElement('div', { className: 'w-8 h-8 bg-green-100 rounded-full flex items-center justify-center text-green-600 flex-shrink-0' },
+                      React.createElement(Icon, { name: 'check', size: 16 })
+                    ),
+                    React.createElement('div', { className: 'flex-1 min-w-0' },
+                      React.createElement('p', { className: 'text-sm font-medium text-gray-700 truncate' }, lesson.title),
+                      React.createElement('p', { className: 'text-xs text-gray-400' }, lesson.programme_title || '')
+                    ),
+                    React.createElement('span', { className: 'text-xs text-gray-400 flex-shrink-0' },
+                      formatDate(lesson.completed_at)
+                    )
+                  )
+                )
+              )
+        )
+      );
+    }
+
+    // ============================================================
+    // PROFILE PAGE (3-Column Layout matching Image 1)
+    // ============================================================
+    function ProfilePage() {
+      const { user, setUser, logout } = useAuth();
+      const [notice, setNotice] = useState('');
+      const [error, setError] = useState('');
+
+      // Attributes state matching Image 1
+      const [attributes, setAttributes] = useState({
+        full_name: 'Mary smith',
+        gender: 'Female',
+        dob: '22 May 1995',
+        height: '172 cm',
+        weight: '62 kg',
+        max_heart_rate: '195 bpm'
+      });
+
+      // Settings toggles matching Image 1
+      const [toggles, setToggles] = useState({
+        pinLock: true,
+        appleHealth: true,
+        darkMode: false,
+      });
+
+      // Weight tracking records matching Image 1
+      const [weightLogs, setWeightLogs] = useState([
+        { date: 'Today', weight: '52.7 kg', change: '+01 kg', time: '7:02' },
+        { date: 'Nov 13, 2021', weight: '52.6 kg', change: '-0.3 kg', time: '8:46' },
+        { date: 'Nov 14, 2021', weight: '52.7 kg', change: '+0.2 kg', time: '9:32' },
+        { date: 'Nov 15, 2021', weight: '52.7 kg', change: '+0.2 kg', time: '6:50' },
+      ]);
+      const [showWeightModal, setShowWeightModal] = useState(false);
+      const [newWeight, setNewWeight] = useState('');
+
+      // Newsletter
+      const [newsletterEmail, setNewsletterEmail] = useState('');
+      const [newsletterSubscribed, setNewsletterSubscribed] = useState(false);
+
+      // Workout filter matching Image 1 (History | Last | Favorites)
+      const [workoutTab, setWorkoutTab] = useState('History');
+
+      // Attribute edit modal
+      const [editAttr, setEditAttr] = useState(null); // { key, label, value }
+      const [editValue, setEditValue] = useState('');
+
+      useEffect(() => {
+        if (user) {
+          setAttributes(prev => ({
+            ...prev,
+            full_name: user.full_name || prev.full_name,
+            gender: user.gender || prev.gender,
+            weight: user.weight ? `${user.weight} kg` : prev.weight,
+          }));
+        }
+      }, [user]);
+
+      const handleSaveAttribute = async (e) => {
+        e && e.preventDefault();
+        if (!editAttr) return;
+        const key = editAttr.key;
+        const val = editValue.trim();
+        setAttributes(prev => ({ ...prev, [key]: val }));
+
+        try {
+          const payload = {};
+          if (key === 'full_name') payload.full_name = val;
+          if (key === 'gender') payload.gender = val;
+          if (key === 'weight') payload.weight = parseFloat(val) || val;
+          if (key === 'dob') payload.dob = val;
+          if (key === 'height') payload.height = val;
+          if (key === 'max_heart_rate') payload.max_heart_rate = val;
+
+          await apiFetch('/api/student/auth?action=update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (key === 'full_name' && user && setUser) {
+            setUser({ ...user, full_name: val });
+          }
+          setNotice(`${editAttr.label} updated successfully.`);
+          setTimeout(() => setNotice(''), 3000);
+        } catch (err) {
+          console.warn('Save attribute error:', err);
+        }
+        setEditAttr(null);
+      };
+
+      const handleAddWeight = (e) => {
+        e.preventDefault();
+        const w = parseFloat(newWeight);
+        if (!w || isNaN(w)) return;
+        const prevWeight = parseFloat(weightLogs[0]?.weight) || w;
+        const diff = (w - prevWeight).toFixed(1);
+        const changeStr = diff >= 0 ? `+${diff} kg` : `${diff} kg`;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        setWeightLogs(prev => [
+          { date: 'Today', weight: `${w} kg`, change: changeStr, time: timeStr },
+          ...prev
+        ]);
+        setAttributes(prev => ({ ...prev, weight: `${w} kg` }));
+        setShowWeightModal(false);
+        setNewWeight('');
+        setNotice('New weight record logged.');
+        setTimeout(() => setNotice(''), 3000);
+      };
+
+      const handleNewsletterSubmit = (e) => {
+        e.preventDefault();
+        if (!newsletterEmail.trim()) return;
+        setNewsletterSubscribed(true);
+        setNotice('Thank you! You are now subscribed to our newsletter.');
+        setTimeout(() => setNotice(''), 4000);
+      };
+
+      // Workouts data matching Image 1
+      const workoutGroups = [
+        {
+          date: 'Sep 08, 2023',
+          meta: '2 Workout, 120 minutes',
+          items: [
+            { id: 'w1', title: 'Full Body Yoga', time: '08:30 • 09:15', image: '/images/class_vinyasa.jpg', completed: true },
+            { id: 'w2', title: 'Functional Training', time: '08:30 • 09:15', image: '/images/benefits_prayer_pose.jpg', completed: true },
+          ]
+        },
+        {
+          date: 'Sep 04, 2023',
+          meta: '2 Workout, 60 minutes',
+          items: [
+            { id: 'w3', title: 'Interval Cardio Blast', time: '08:30 • 09:15', image: '/images/class_power.jpg', completed: true },
+            { id: 'w4', title: 'Pilates Reformer', time: '08:30 • 09:15', image: '/images/gallery/bhuvan_gallery_05.jpg', completed: true },
+          ]
+        },
+        {
+          date: 'Sep 02, 2023',
+          meta: '2 Workout, 60 minutes',
+          items: [
+            { id: 'w5', title: 'CrossFit Workout', time: '08:30 • 09:15', image: '/images/class_beginner.jpg', completed: true },
+            { id: 'w6', title: 'Functional Core', time: '08:30 • 09:15', image: '/images/benefits_wheel_pose.jpg', completed: true },
+          ]
+        },
+        {
+          date: 'Sep 01, 2023',
+          meta: '2 Workout, 50 minutes',
+          items: [
+            { id: 'w7', title: 'Interval Cardio Blast', time: '08:30 • 09:15', image: '/images/gallery/bhuvan_gallery_08.jpg', completed: true },
+            { id: 'w8', title: 'Pilates Reformer', time: '08:30 • 09:15', image: '/images/gallery/bhuvan_gallery_12.jpg', completed: true },
+          ]
+        }
+      ];
+
+      return React.createElement(AppShell, null,
+        React.createElement('div', { className: 'fade-in space-y-6 max-w-7xl mx-auto' },
+          // Header
+          React.createElement('div', null,
+            React.createElement('h1', { className: 'text-2xl sm:text-3xl font-bold text-gray-800 font-sans tracking-tight' }, 'Profile'),
+            React.createElement('p', { className: 'text-xs sm:text-sm text-gray-400 mt-0.5' }, 'Here is your daily activities& reports')
+          ),
+
+          // Toast notices
+          notice && React.createElement('div', {
+            className: 'bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between shadow-sm'
+          },
+            React.createElement('span', null, `✓ ${notice}`),
+            React.createElement('button', { onClick: () => setNotice(''), className: 'text-emerald-600 hover:text-emerald-900' }, '✕')
+          ),
+
+          // 3-Column Grid Layout matching Mockup Image 1
+          React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start' },
+
+            // ==========================================
+            // COLUMN 1: Avatar, Attributes, Settings, Newsletter (lg:col-span-3)
+            // ==========================================
+            React.createElement('div', { className: 'lg:col-span-3 space-y-5' },
+
+              // 1. User Bio Card
+              React.createElement('div', { className: 'bg-white rounded-3xl p-6 shadow-sm border border-gray-100 flex flex-col items-center text-center' },
+                React.createElement('div', { className: 'w-24 h-24 rounded-full overflow-hidden shadow-md ring-4 ring-gray-50 mb-3 bg-brand-mint flex items-center justify-center' },
+                  user?.avatar_url
+                    ? React.createElement('img', { src: user.avatar_url, alt: attributes.full_name, className: 'w-full h-full object-cover' })
+                    : React.createElement('img', { src: '/images/avatar_emma.jpg', alt: attributes.full_name, className: 'w-full h-full object-cover', onError: (e) => { e.target.style.display='none'; } })
+                ),
+                React.createElement('h3', { className: 'text-base font-bold text-gray-800 tracking-tight' }, attributes.full_name),
+                React.createElement('div', { className: 'flex items-center gap-2.5 mt-3' },
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: () => { setEditAttr({ key: 'full_name', label: 'Full Name', value: attributes.full_name }); setEditValue(attributes.full_name); },
+                    title: 'Add or edit info',
+                    className: 'w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-brand-green hover:text-brand-green transition-all'
+                  }, React.createElement(Icon, { name: 'plus', size: 14 })),
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: () => { setEditAttr({ key: 'full_name', label: 'Full Name', value: attributes.full_name }); setEditValue(attributes.full_name); },
+                    className: 'px-4 py-1.5 rounded-full border border-gray-200 text-xs font-medium text-gray-600 hover:border-brand-green hover:text-brand-green transition-all'
+                  }, 'View profile')
+                )
+              ),
+
+              // 2. Attributes List Card
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 divide-y divide-gray-50' },
+                [
+                  { key: 'full_name', label: 'Name', value: attributes.full_name },
+                  { key: 'gender', label: 'Gender', value: attributes.gender },
+                  { key: 'dob', label: 'Date of birth', value: attributes.dob },
+                  { key: 'height', label: 'Heignt', value: attributes.height },
+                  { key: 'weight', label: 'Weight', value: attributes.weight },
+                  { key: 'max_heart_rate', label: 'Max heart rate', value: attributes.max_heart_rate },
+                ].map(attr =>
+                  React.createElement('div', {
+                    key: attr.key,
+                    onClick: () => { setEditAttr(attr); setEditValue(attr.value); },
+                    className: 'flex items-center justify-between py-2.5 px-1 cursor-pointer group hover:bg-gray-50/60 rounded-xl transition-colors'
+                  },
+                    React.createElement('div', null,
+                      React.createElement('p', { className: 'text-xs text-gray-400 font-medium' }, attr.label),
+                      React.createElement('p', { className: 'text-xs font-semibold text-gray-700 mt-0.5' }, attr.value)
+                    ),
+                    React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300 group-hover:text-gray-500 transition-colors' })
+                  )
+                )
+              ),
+
+              // 3. Settings Card with Toggles
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3' },
+                React.createElement('h4', { className: 'text-sm font-bold text-gray-800 mb-2' }, 'Settings'),
+
+                React.createElement('div', {
+                  onClick: () => navigate('#/trainings'),
+                  className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-gray-600 hover:text-gray-900'
+                },
+                  React.createElement('span', null, 'Preferences'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                ),
+
+                React.createElement('div', {
+                  onClick: () => navigate('#/dashboard'),
+                  className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-gray-600 hover:text-gray-900'
+                },
+                  React.createElement('span', null, 'Plan Settings'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                ),
+
+                // Pin Lock Toggle
+                React.createElement('div', { className: 'flex items-center justify-between py-1.5 text-xs text-gray-600' },
+                  React.createElement('span', null, 'Pin Lock'),
+                  React.createElement('button', {
+                    type: 'button',
+                    role: 'switch',
+                    'aria-checked': toggles.pinLock,
+                    onClick: () => setToggles(t => ({ ...t, pinLock: !t.pinLock })),
+                    className: `w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${toggles.pinLock ? 'bg-[#10B981]' : 'bg-gray-200'}`
+                  },
+                    React.createElement('div', {
+                      className: `bg-white w-4 h-4 rounded-full shadow transform transition-transform ${toggles.pinLock ? 'translate-x-4' : 'translate-x-0'}`
+                    })
+                  )
+                ),
+
+                // Apple Health Toggle
+                React.createElement('div', { className: 'flex items-center justify-between py-1.5 text-xs text-gray-600' },
+                  React.createElement('span', null, 'Apple Health'),
+                  React.createElement('button', {
+                    type: 'button',
+                    role: 'switch',
+                    'aria-checked': toggles.appleHealth,
+                    onClick: () => setToggles(t => ({ ...t, appleHealth: !t.appleHealth })),
+                    className: `w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${toggles.appleHealth ? 'bg-[#10B981]' : 'bg-gray-200'}`
+                  },
+                    React.createElement('div', {
+                      className: `bg-white w-4 h-4 rounded-full shadow transform transition-transform ${toggles.appleHealth ? 'translate-x-4' : 'translate-x-0'}`
+                    })
+                  )
+                ),
+
+                // Dark Mode Toggle
+                React.createElement('div', { className: 'flex items-center justify-between py-1.5 text-xs text-gray-600' },
+                  React.createElement('span', null, 'Dark Mode'),
+                  React.createElement('button', {
+                    type: 'button',
+                    role: 'switch',
+                    'aria-checked': toggles.darkMode,
+                    onClick: () => setToggles(t => ({ ...t, darkMode: !t.darkMode })),
+                    className: `w-9 h-5 flex items-center rounded-full p-0.5 transition-colors ${toggles.darkMode ? 'bg-[#10B981]' : 'bg-gray-200'}`
+                  },
+                    React.createElement('div', {
+                      className: `bg-white w-4 h-4 rounded-full shadow transform transition-transform ${toggles.darkMode ? 'translate-x-4' : 'translate-x-0'}`
+                    })
+                  )
+                ),
+
+                React.createElement('a', {
+                  href: 'https://wa.me/916364215251',
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'flex items-center justify-between py-1.5 text-xs text-gray-600 hover:text-gray-900'
+                },
+                  React.createElement('span', null, 'Contacts Support'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                )
+              ),
+
+              // 4. Newsletter Card
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100' },
+                React.createElement('h4', { className: 'text-xs font-bold text-gray-800 mb-1' }, 'Subscribe to Out Newsletter'),
+                React.createElement('p', { className: 'text-[11px] text-gray-400 mb-3 leading-relaxed' },
+                  'Subscribe to our newsletter for the latest updates, exclusive content, and special offers delivered directly to your inbox'
+                ),
+                newsletterSubscribed
+                  ? React.createElement('div', { className: 'bg-emerald-50 text-emerald-700 text-xs font-semibold p-2.5 rounded-xl text-center' }, '✓ Subscribed!')
+                  : React.createElement('form', { onSubmit: handleNewsletterSubmit, className: 'space-y-2.5' },
+                      React.createElement('div', { className: 'flex items-center gap-2 bg-[#F9FAF9] border border-gray-200 rounded-xl px-3 py-2 text-xs' },
+                        React.createElement(Icon, { name: 'mail', size: 13, className: 'text-gray-400' }),
+                        React.createElement('input', {
+                          type: 'email',
+                          required: true,
+                          value: newsletterEmail,
+                          onChange: (e) => setNewsletterEmail(e.target.value),
+                          placeholder: 'mary.smith@example.com',
+                          className: 'bg-transparent text-gray-700 placeholder-gray-400 focus:outline-none w-full text-xs'
+                        })
+                      ),
+                      React.createElement('button', {
+                        type: 'submit',
+                        className: 'w-full py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-all shadow-sm'
+                      }, 'Subscribe')
+                    )
+              )
+            ),
+
+            // ==========================================
+            // COLUMN 2: Fitness Star, Account, Weight Tracking, Music Provider (lg:col-span-4)
+            // ==========================================
+            React.createElement('div', { className: 'lg:col-span-4 space-y-5' },
+
+              // 1. Fitness Star Card
+              React.createElement('div', {
+                className: 'bg-gradient-to-r from-[#38BDF8] to-[#0284C7] rounded-3xl p-6 text-white shadow-sm flex items-center justify-between relative overflow-hidden'
+              },
+                React.createElement('div', { className: 'space-y-1 z-10 max-w-[190px]' },
+                  React.createElement('h3', { className: 'text-lg font-bold font-serif leading-tight' }, 'Fitness Star'),
+                  React.createElement('p', { className: 'text-[11px] text-sky-100 leading-relaxed' },
+                    'Got an award for your calorie-burning journey'
+                  )
+                ),
+                React.createElement('div', { className: 'w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-3xl shadow-inner z-10' },
+                  '🎁'
+                ),
+                // Decorative backdrop circle
+                React.createElement('div', { className: 'absolute -right-6 -bottom-6 w-28 h-28 bg-white/10 rounded-full blur-xl pointer-events-none' })
+              ),
+
+              // 2. Account Menu Card
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3' },
+                React.createElement('h4', { className: 'text-sm font-bold text-gray-800 mb-2' }, 'Account'),
+
+                React.createElement('div', {
+                  onClick: () => { setEditAttr({ key: 'full_name', label: 'Account Name', value: attributes.full_name }); setEditValue(attributes.full_name); },
+                  className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-gray-600 hover:text-gray-900'
+                },
+                  React.createElement('span', null, 'Account'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                ),
+
+                React.createElement('div', {
+                  onClick: () => navigate('#/activity'),
+                  className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-gray-600 hover:text-gray-900'
+                },
+                  React.createElement('span', null, 'My workouts'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                ),
+
+                React.createElement('div', {
+                  onClick: () => navigate('#/live'),
+                  className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-gray-600 hover:text-gray-900'
+                },
+                  React.createElement('span', null, 'Workout reminders'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                ),
+
+                React.createElement('div', {
+                  onClick: () => logout(),
+                  className: 'flex items-center justify-between py-1.5 cursor-pointer text-xs text-red-600 hover:text-red-700'
+                },
+                  React.createElement('span', null, 'Log out'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-red-300' })
+                )
+              ),
+
+              // 3. Weight Tracking Card matching Image 1
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-3' },
+                React.createElement('div', { className: 'flex items-center justify-between mb-1' },
+                  React.createElement('h4', { className: 'text-sm font-bold text-gray-800' }, 'Weight tacking'),
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: () => setShowWeightModal(true),
+                    className: 'text-xs font-bold text-[#10B981] hover:underline flex items-center gap-1'
+                  }, 'Add')
+                ),
+
+                React.createElement('div', { className: 'divide-y divide-gray-50' },
+                  weightLogs.map((log, idx) =>
+                    React.createElement('div', { key: idx, className: 'py-2.5 flex items-center justify-between text-xs' },
+                      React.createElement('div', null,
+                        React.createElement('p', { className: 'text-gray-400 text-[11px]' }, log.date),
+                        React.createElement('p', { className: 'font-bold text-gray-800 mt-0.5' }, log.weight)
+                      ),
+                      React.createElement('div', { className: 'text-right' },
+                        React.createElement('p', { className: 'text-gray-400 text-[10px]' }, log.time),
+                        React.createElement('p', {
+                          className: `font-semibold text-[11px] mt-0.5 ${
+                            log.change.startsWith('+') ? 'text-gray-500' : 'text-emerald-600'
+                          }`
+                        }, `${log.change} ℹ️`)
+                      )
+                    )
+                  )
+                )
+              ),
+
+              // 4. Music Provider Card matching Image 1
+              React.createElement('div', { className: 'bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-2' },
+                React.createElement('h4', { className: 'text-sm font-bold text-gray-800' }, 'Music Provider'),
+                React.createElement('p', { className: 'text-[11px] text-gray-400 leading-relaxed pb-1' },
+                  'Listen to your favorite music while exercising. The best music streaming services include access to millions of songs.'
+                ),
+                React.createElement('a', {
+                  href: 'https://open.spotify.com',
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'flex items-center justify-between py-2 text-xs text-gray-700 hover:text-emerald-600 border-t border-gray-50 transition-colors'
+                },
+                  React.createElement('span', { className: 'font-medium' }, 'Spotify'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                ),
+                React.createElement('a', {
+                  href: 'https://music.apple.com',
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  className: 'flex items-center justify-between py-2 text-xs text-gray-700 hover:text-emerald-600 border-t border-gray-50 transition-colors'
+                },
+                  React.createElement('span', { className: 'font-medium' }, 'Appley Music'),
+                  React.createElement(Icon, { name: 'chevronRight', size: 13, className: 'text-gray-300' })
+                )
+              )
+            ),
+
+            // ==========================================
+            // COLUMN 3: My Workouts Card matching Image 1 (lg:col-span-5)
+            // ==========================================
+            React.createElement('div', { className: 'lg:col-span-5' },
+              React.createElement('div', { className: 'bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-5' },
+                // Header & Filter Pills
+                React.createElement('div', { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-3' },
+                  React.createElement('h3', { className: 'text-base font-bold text-gray-800' }, 'My workouts'),
+                  React.createElement('div', { className: 'flex items-center gap-1.5 bg-[#F9FAF9] p-1 rounded-full border border-gray-100' },
+                    ['History', 'Last', 'Favorites'].map(tab =>
+                      React.createElement('button', {
+                        key: tab,
+                        type: 'button',
+                        onClick: () => setWorkoutTab(tab),
+                        className: `px-3.5 py-1 rounded-full text-xs font-semibold transition-all ${
+                          workoutTab === tab
+                            ? 'bg-[#10B981] text-white shadow-sm'
+                            : 'text-gray-500 hover:text-gray-800'
+                        }`
+                      }, tab)
+                    )
+                  )
+                ),
+
+                // Date Groups List
+                React.createElement('div', { className: 'space-y-6 pt-1' },
+                  workoutGroups.map((group, gIdx) =>
+                    React.createElement('div', { key: gIdx, className: 'space-y-2.5' },
+                      // Date Group Header
+                      React.createElement('div', { className: 'flex items-center justify-between text-xs text-gray-400 font-medium px-1' },
+                        React.createElement('span', null, group.date),
+                        React.createElement('span', null, group.meta)
+                      ),
+
+                      // Workout items in group
+                      React.createElement('div', { className: 'space-y-2' },
+                        group.items.map(item =>
+                          React.createElement('div', {
+                            key: item.id,
+                            onClick: () => navigate('#/trainings'),
+                            className: 'flex items-center justify-between p-3 rounded-2xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all cursor-pointer group'
+                          },
+                            React.createElement('div', { className: 'flex items-center gap-3.5' },
+                              React.createElement('div', { className: 'w-12 h-12 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0' },
+                                React.createElement('img', { src: item.image, alt: item.title, className: 'w-full h-full object-cover group-hover:scale-105 transition-transform' })
+                              ),
+                              React.createElement('div', null,
+                                React.createElement('h5', { className: 'text-xs font-bold text-gray-800 group-hover:text-brand-green transition-colors' }, item.title),
+                                React.createElement('p', { className: 'text-[11px] text-gray-400 mt-0.5' }, item.time)
+                              )
+                            ),
+                            // Green circular checkmark badge matching Image 1
+                            React.createElement('div', { className: 'w-6 h-6 rounded-full bg-[#10B981] flex items-center justify-center text-white shadow-sm flex-shrink-0' },
+                              React.createElement(Icon, { name: 'check', size: 13, className: 'stroke-[2.5]' })
+                            )
+                          )
+                        )
+                      )
+                    )
+                  )
+                ),
+
+                // Bottom View All link
+                React.createElement('div', { className: 'pt-2 text-center' },
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: () => navigate('#/activity'),
+                    className: 'text-xs font-bold text-[#10B981] hover:underline'
+                  }, 'View All')
+                )
+              )
+            )
+          ),
+
+          // Modal for Attribute Editing
+          editAttr && React.createElement('div', {
+            className: 'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4',
+            onClick: () => setEditAttr(null)
+          },
+            React.createElement('div', {
+              className: 'bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in relative',
+              onClick: (e) => e.stopPropagation()
+            },
+              React.createElement('h3', { className: 'text-base font-bold text-gray-800' }, `Edit ${editAttr.label}`),
+              React.createElement('form', { onSubmit: handleSaveAttribute, className: 'space-y-4' },
+                React.createElement('input', {
+                  type: 'text',
+                  required: true,
+                  value: editValue,
+                  onChange: (e) => setEditValue(e.target.value),
+                  className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                }),
+                React.createElement('div', { className: 'flex items-center gap-2.5' },
+                  React.createElement('button', {
+                    type: 'submit',
+                    className: 'flex-1 py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-all'
+                  }, 'Save'),
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: () => setEditAttr(null),
+                    className: 'px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-xs font-medium'
+                  }, 'Cancel')
+                )
+              )
+            )
+          ),
+
+          // Modal for Adding Weight
+          showWeightModal && React.createElement('div', {
+            className: 'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4',
+            onClick: () => setShowWeightModal(false)
+          },
+            React.createElement('div', {
+              className: 'bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in relative',
+              onClick: (e) => e.stopPropagation()
+            },
+              React.createElement('h3', { className: 'text-base font-bold text-gray-800' }, "Log Today's Weight"),
+              React.createElement('p', { className: 'text-xs text-gray-500' }, 'Enter your current weight in kilograms:'),
+              React.createElement('form', { onSubmit: handleAddWeight, className: 'space-y-4' },
+                React.createElement('input', {
+                  type: 'number',
+                  step: '0.1',
+                  required: true,
+                  placeholder: 'e.g. 52.8',
+                  value: newWeight,
+                  onChange: (e) => setNewWeight(e.target.value),
+                  className: 'w-full border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#10B981]'
+                }),
+                React.createElement('div', { className: 'flex items-center gap-2.5' },
+                  React.createElement('button', {
+                    type: 'submit',
+                    className: 'flex-1 py-2.5 bg-[#10B981] hover:bg-emerald-600 text-white text-xs font-bold rounded-xl transition-all'
+                  }, 'Log Weight'),
+                  React.createElement('button', {
+                    type: 'button',
+                    onClick: () => setShowWeightModal(false),
+                    className: 'px-4 py-2.5 border border-gray-200 text-gray-600 rounded-xl text-xs font-medium'
+                  }, 'Cancel')
+                )
+              )
+            )
+          )
+        )
+      );
+    }
+
+    // ============================================================
+    // PROTECTED ROUTE WRAPPER
+    // ============================================================
+    function ProtectedRoute({ children }) {
+      const { user, loading, authChecked } = useAuth();
+
+      useEffect(() => {
+        if (authChecked && !user) {
+          navigate('#/login');
+        }
+      }, [authChecked, user]);
+
+      if (loading || !authChecked) return React.createElement(LoadingSpinner);
+      if (!user) return null;
+      return children;
+    }
+
+    // ============================================================
+    // APP ROUTER
+    // ============================================================
+    function AppRouter() {
+      const hash = useHashRoute();
+      const { path, param } = parseRoute(hash);
+      const { user, authChecked } = useAuth();
+
+      // Redirect authenticated users away from login
+      useEffect(() => {
+        if (authChecked && user && (path === '/login' || path === '/')) {
+          navigate('#/dashboard');
+        }
+        if (authChecked && !user && path !== '/login' && path !== '/magic-login' && !window.location.search.includes('token=')) {
+          navigate('#/login');
+        }
+      }, [authChecked, user, path]);
+
+      if ((path === '/magic-login' || window.location.search.includes('token=')) && (!authChecked || !user)) {
+        return React.createElement(MagicLoginPage);
+      }
+
+      if (path === '/login' || (path === '/' && !user)) {
+        return React.createElement(LoginPage);
+      }
+
+      const routeMap = {
+        '/dashboard': React.createElement(DashboardPage),
+        '/overview': React.createElement(DashboardPage),
+        '/trainings': React.createElement(TrainingsPage),
+        '/programmes': React.createElement(TrainingsPage),
+        '/programme': param ? React.createElement(ProgrammeDetailPage, { slug: param }) : React.createElement(TrainingsPage),
+        '/lesson': param ? React.createElement(VideoPlayerPage, { lessonId: param }) : null,
+        '/live': React.createElement(LiveSessionsPage),
+        '/activity': React.createElement(ProgressPage),
+        '/progress': React.createElement(ProgressPage),
+        '/profile': React.createElement(ProfilePage),
+        '/setting': React.createElement(ProfilePage),
+        '/settings': React.createElement(ProfilePage),
+      };
+
+      const page = routeMap[path] || React.createElement(DashboardPage);
+
+      return React.createElement(ProtectedRoute, null, page);
+    }
+
+    // ============================================================
+    // ROOT APP
+    // ============================================================
+    function App() {
+      return React.createElement(AuthProvider, null,
+        React.createElement(AppRouter)
+      );
+    }
+
+    // Mount
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>

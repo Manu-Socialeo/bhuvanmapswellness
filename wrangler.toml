@@ -1,0 +1,67 @@
+name = "bhuvan-maps-wellness"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+pages_build_output_dir = "public"
+
+# Cloudflare D1 Database Binding (Connected to Live Database)
+[[d1_databases]]
+binding = "DB"
+database_name = "bhuvan_wellness_db"
+database_id = "0c486de6-71b5-4b0c-b5f2-8167bddfae2e"
+
+# Cloudflare R2 Storage Bucket (Uncomment after enabling R2 in Cloudflare Dashboard: https://dash.cloudflare.com)
+# [[r2_buckets]]
+# binding = "STORAGE"
+# bucket_name = "bhuvan-wellness-storage"
+
+# Cloudflare Workers AI Binding
+[ai]
+binding = "AI"
+
+# Production Environment Variables & Public Configuration (Item 2 & 20)
+# NOTE: SENSITIVE SECRETS (GROQ_API_KEY, GEMINI_API_KEY, ADMIN_JWT_SECRET, VIDEO_SIGNING_SECRET, CLOUDFLARE_API_TOKEN)
+# MUST BE SET VIA CLOUDFLARE PAGES SECRETS ('wrangler pages secret put <KEY>') AND NEVER COMMITTED HERE.
+[vars]
+NODE_ENV = "production"
+ENVIRONMENT = "production"
+PAYMENT_GATEWAY = "YouPI-PG"
+PAYEE_VPA = "bhuvanhl2000-2@okhdfcbank"
+PAYEE_NAME = "BHUVAN H L"
+BANK_NAME = "Canara Bank"
+BANK_ACCOUNT = "17162010035300"
+BANK_IFSC = "CNRB0011716"
+GROQ_MODEL = "llama-3.3-70b-versatile"
+GEMINI_MODEL = "gemini-1.5-flash"
+INSTRUCTOR_EMAIL = "bhuvanyoga@bhuvanmapswellness.com"
+INSTRUCTOR_WHATSAPP = "+916364215251"
+
+[env.production]
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "bhuvan_wellness_db"
+database_id = "0c486de6-71b5-4b0c-b5f2-8167bddfae2e"
+
+# [[env.production.r2_buckets]]
+# binding = "STORAGE"
+# bucket_name = "bhuvan-wellness-storage"
+
+[env.production.ai]
+binding = "AI"
+
+[env.production.vars]
+NODE_ENV = "production"
+ENVIRONMENT = "production"
+PAYMENT_GATEWAY = "YouPI-PG"
+PAYEE_VPA = "bhuvanhl2000-2@okhdfcbank"
+PAYEE_NAME = "BHUVAN H L"
+BANK_NAME = "Canara Bank"
+BANK_ACCOUNT = "17162010035300"
+BANK_IFSC = "CNRB0011716"
+GROQ_MODEL = "llama-3.3-70b-versatile"
+GEMINI_MODEL = "gemini-1.5-flash"
+INSTRUCTOR_EMAIL = "bhuvanyoga@bhuvanmapswellness.com"
+INSTRUCTOR_WHATSAPP = "+916364215251"
+
+[env.preview.vars]
+NODE_ENV = "preview"
+ENVIRONMENT = "preview"

@@ -1,0 +1,189 @@
+{
+  "project": "Bhuvan Maps Wellness Platform",
+  "version": "1.0.0",
+  "last_updated": "2026-11-30",
+  "aesthetic": {
+    "palette": {
+      "forest_primary": "#162E21",
+      "forest_deep": "#0E1F16",
+      "earth_green": "#2C4E3A",
+      "sage_mist": "#C2DDD0",
+      "sage_light": "#E8F0EC",
+      "sand_cream": "#FAFAF7",
+      "card_white": "#FFFFFF",
+      "border_soft": "#E5E7EB",
+      "accent_gold": "#D4AF37",
+      "text_main": "#1F2937",
+      "text_muted": "#6B7280"
+    },
+    "typography": {
+      "font_serif": "Cormorant Garamond, Georgia, serif",
+      "font_sans": "Plus Jakarta Sans, -apple-system, sans-serif",
+      "font_mono": "JetBrains Mono, monospace"
+    },
+    "badges_style": "Pure React / SVG / Tailwind code (no raster placeholders)"
+  },
+  "dashboards": {
+    "student_portal": {
+      "route": "/portal/",
+      "entry": "public/portal/index.html",
+      "sections": [
+        {
+          "id": "overview",
+          "name": "Dashboard Overview",
+          "components": [
+            "WelcomeHeroCard",
+            "NextUpcomingLiveClassCard",
+            "ContinueWatchingBanner",
+            "PracticeStreakCounter",
+            "EnrolledProgrammesGrid"
+          ]
+        },
+        {
+          "id": "courses_teaching",
+          "name": "Courses & Teaching Section",
+          "components": [
+            "ProgrammeCatalog",
+            "ProgrammeDetailView",
+            "ModuleAccordion",
+            "LessonList",
+            "VideoPlayerWithTimestampNotes",
+            "AudioChantingPlayer",
+            "SanskritAsanaCheatSheet",
+            "DownloadablePracticePDFs",
+            "LessonCompletionToggle"
+          ],
+          "fields": {
+            "programme": [
+              "id", "title", "slug", "subtitle", "description", "discipline",
+              "level", "instructor_name", "thumbnail_url", "sort_order", "is_published"
+            ],
+            "module": [
+              "id", "programme_id", "title", "description", "sort_order"
+            ],
+            "lesson": [
+              "id", "module_id", "title", "duration_minutes", "is_free_preview",
+              "sort_order", "summary", "notes_markdown"
+            ],
+            "video_asset": [
+              "id", "lesson_id", "storage_key", "duration_seconds", "hls_url",
+              "stream_service", "aspect_ratio"
+            ]
+          }
+        },
+        {
+          "id": "profile_student",
+          "name": "Student Profile Section",
+          "components": [
+            "StudentIdentityCard",
+            "PersonalDetailsEditor",
+            "PracticeHistoryAndStreak",
+            "HealthDisclaimerAndInjuries",
+            "EmergencyContactCard",
+            "AttendanceBadgeShowcase",
+            "TeacherFeedbackDrawer"
+          ],
+          "fields": [
+            { "key": "full_name", "label": "Full Legal / Yogic Name", "type": "text", "required": true },
+            { "key": "email", "label": "Email Address", "type": "email", "readonly": true },
+            { "key": "whatsapp", "label": "WhatsApp / Phone", "type": "tel", "required": true },
+            { "key": "experience_level", "label": "Yoga Experience Level", "type": "select", "options": ["Beginner", "Intermediate (Primary Series)", "Advanced (Intermediate Series & Pranayama)", "Teacher Trainee"] },
+            { "key": "injuries_notes", "label": "Physical Considerations / Injuries", "type": "textarea", "placeholder": "E.g. Lower back sensitivity, knee modifications..." },
+            { "key": "emergency_contact_name", "label": "Emergency Contact Name", "type": "text" },
+            { "key": "emergency_contact_phone", "label": "Emergency Contact Phone", "type": "tel" },
+            { "key": "shala_attendance_mode", "label": "Practice Mode", "type": "select", "options": ["Online Regular", "In-Studio Bengaluru Shala", "Hybrid"] }
+          ]
+        }
+      ]
+    },
+    "admin_backoffice": {
+      "route": "/admin/",
+      "entry": "public/admin/index.html",
+      "modules": [
+        {
+          "id": "curriculum_builder",
+          "name": "Teaching & Curriculum Management",
+          "capabilities": [
+            "Create & edit Programmes, Modules, and Lessons",
+            "Reorder syllabus with drag-and-drop or sort-order index",
+            "Attach video assets with B2 / R2 signed storage keys",
+            "Set free preview lessons for prospective students",
+            "Add Sanskrit pronunciation audio and practice guide PDFs"
+          ]
+        },
+        {
+          "id": "student_directory",
+          "name": "Student Profiles & Directory",
+          "capabilities": [
+            "View all enrolled students and profiles",
+            "Inspect student health considerations and emergency contacts",
+            "Enroll / un-enroll students in specific courses",
+            "Track lesson completion % and attendance records",
+            "Add instructor-only confidential notes on student practice"
+          ]
+        },
+        {
+          "id": "analytics_and_audit",
+          "name": "LMS Analytics & Security Logs",
+          "capabilities": [
+            "Real-time student login audit log",
+            "Video stream token issuance monitoring",
+            "Course completion rate aggregates"
+          ]
+        }
+      ]
+    }
+  },
+  "database_tables": [
+    "users",
+    "programmes",
+    "package_programmes",
+    "modules",
+    "lessons",
+    "lesson_videos",
+    "lesson_progress",
+    "student_auth_tokens",
+    "student_sessions",
+    "lms_audit_log",
+    "student_health_profiles",
+    "instructor_student_notes"
+  ],
+  "api_endpoints": {
+    "student": [
+      "GET /api/student/dashboard",
+      "GET /api/student/programmes",
+      "GET /api/student/programmes?slug=:slug",
+      "GET /api/student/progress",
+      "POST /api/student/progress",
+      "POST /api/student/video-token",
+      "GET /api/student/live-sessions",
+      "GET /api/student/auth?action=me",
+      "POST /api/student/auth?action=update-profile"
+    ],
+    "admin": [
+      "GET /api/admin/programmes",
+      "POST /api/admin/programmes",
+      "PUT /api/admin/programmes",
+      "DELETE /api/admin/programmes",
+      "GET /api/admin/modules",
+      "POST /api/admin/modules",
+      "PUT /api/admin/modules",
+      "DELETE /api/admin/modules",
+      "GET /api/admin/lessons",
+      "POST /api/admin/lessons",
+      "PUT /api/admin/lessons",
+      "DELETE /api/admin/lessons",
+      "GET /api/admin/students",
+      "PUT /api/admin/students",
+      "POST /api/admin/upload"
+    ]
+  },
+  "verification_loop": [
+    "1. Schema migration validation on D1",
+    "2. Security test suite execution (node scripts/test_security_hardening.js)",
+    "3. LMS integration test execution (node scripts/test_lms_integration.js)",
+    "4. Security headers and CSP check (python scripts/test_security_headers.py)",
+    "5. Dual-file sync check (python scripts/sync_public.py)",
+    "6. Cloudflare Pages production deployment & edge validation"
+  ]
+}

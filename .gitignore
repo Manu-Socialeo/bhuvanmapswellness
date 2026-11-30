@@ -1,0 +1,71 @@
+# ==============================================================================
+# BHUVAN MAPS WELLNESS - ENTERPRISE .GITIGNORE
+# Covers Secrets, Credentials, Environment Files, Build Outputs, OS & Scratch Dumps
+# ==============================================================================
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment Variables & Secrets (Item 2 & 3)
+.env*
+!.env.example
+*.env
+.dev.vars
+.dev.vars.*
+
+# Security Credentials, Keys, Certificates & Tokens (Item 1 & 3)
+*.pem
+*.key
+*.cert
+*.crt
+*.pfx
+*.p12
+*.id_rsa
+credentials*.json
+service-account*.json
+serviceAccountKey*.json
+client_secret*.json
+
+# Scratch Scripts & Automation Spikes (Item 3)
+scratch/
+scratch/*
+
+# Cloudflare & Wrangler Runtime Cache
+.wrangler/
+dist/
+.pages/
+
+# Python Cache & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+env/
+.venv/
+
+# Logs & Debug Dumps (Item 19)
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test Dumps, QA Screenshots & Reports
+test-results/
+playwright-report/
+screenshots/
+scripts/cache/
+playwright_live.png
+playwright_local_success.png
+
+# Operating System & IDE Artifacts
+Thumbs.db
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/

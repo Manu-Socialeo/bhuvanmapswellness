@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bhuvan Maps Wellness — Super Admin Portal V4.0</title>
+  <!-- Private Administrative Dashboard - Prohibit Crawling & Indexing -->
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <link rel="icon" type="image/png" href="/favicon.png">
+
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            app: {
+              dark: '#090D14',
+              sidebar: '#0C111C',
+              card: '#111827',
+              border: '#1E293B',
+              subtle: '#162032',
+              input: '#151E2E'
+            },
+            emerald: {
+              400: '#34D399',
+              500: '#10B981',
+              600: '#059669',
+              900: '#064E3B',
+              950: '#022C22'
+            },
+            sage: {
+              50: '#F6F9F5',
+              100: '#ECF3EB',
+              200: '#DCE8DC',
+              300: '#C2D7C3',
+              400: '#94BA96',
+              500: '#649767',
+              600: '#4D7A50',
+              700: '#3D6040',
+              800: '#2F4B32',
+              900: '#1D3B2B',
+              950: '#14281D'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Admin Custom Styling -->
+  <link rel="stylesheet" href="./admin.css">
+  <style>
+    /* ======================================================== */
+    /* PUREYOGA & WELLNESS TYPOGRAPHY REMEDIATION SYSTEM V2.0.0 */
+    /* ======================================================== */
+    :root {
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --forest-dark: #122A1E;
+      --forest-deep: #1B3A2A;
+      --sage-accent: #5E8C71;
+    }
+    body {
+      font-family: var(--font-sans);
+    }
+    .font-serif-brand {
+      font-family: var(--font-serif) !important;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body class="bg-[var(--bg-app)] text-[var(--text-main)] min-h-screen antialiased flex flex-col">
+
+  <!-- =========================================================================
+       LOGIN GUARD SCREEN (Displayed when logged out)
+       ========================================================================= -->
+  <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-[#090D14] bg-opacity-95 p-4">
+    <div class="orbyn-card w-full max-w-md p-8 bg-[#111827] border border-[#1E293B] shadow-2xl relative overflow-hidden">
+      <div class="absolute -top-12 -right-12 w-40 h-40 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+      
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold tracking-tight text-white font-serif-brand">Bhuvan Maps Wellness</h2>
+          <p class="text-xs text-slate-400 uppercase tracking-widest font-mono-code">Super Admin Access V4.0</p>
+        </div>
+      </div>
+
+      <p class="text-sm text-slate-300 mb-4">Enter your master administrator credentials to access the live operations hub.</p>
+
+      <div id="login-error" class="hidden text-xs text-rose-400 bg-rose-950/50 border border-rose-800/50 rounded-lg p-3 mb-4"></div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Admin Email</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+            <input type="email" id="login-email" placeholder="admin@bhuvanmapswellness.com" required autocomplete="username"
+              class="w-full bg-[#151E2E] border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Secret Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+            <input type="password" id="login-password" placeholder="Enter password" required autocomplete="current-password"
+              class="w-full bg-[#151E2E] border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" id="login-submit-btn"
+            class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 px-4 rounded-lg shadow-lg shadow-emerald-900/30 transition duration-150 flex items-center justify-center gap-2">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Authenticate Session</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Cloudflare Edge Protected
+        </span>
+        <span class="font-mono-code text-[11px] text-slate-400">HMAC-SHA256 Auth</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       ADMIN APP LAYOUT (Sidebar + Header + Dynamic Main Content)
+       ========================================================================= -->
+  <div id="admin-app" class="flex flex-1 min-h-screen">
+
+    <!-- 1. PERSISTENT SIDEBAR -->
+    <aside id="admin-sidebar" class="w-64 bg-[var(--bg-sidebar)] border-r border-[var(--border-card)] flex flex-col shrink-0 transition-all duration-300 z-30 fixed lg:static inset-y-0 -left-64 lg:left-0 shadow-2xl lg:shadow-none">
+      
+      <!-- Brand Header -->
+      <div class="h-16 flex items-center justify-between px-5 border-b border-[var(--border-card)]">
+        <a href="#/overview" class="flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-md shadow-emerald-950 font-bold font-serif-brand text-lg">
+            ॐ
+          </div>
+          <div class="sidebar-text">
+            <h1 class="text-sm font-bold tracking-tight text-[var(--text-main)] leading-none font-serif-brand group-hover:text-emerald-400 transition">Bhuvan Maps</h1>
+            <span class="text-[10px] font-mono-code text-emerald-400 tracking-wider">SUPER ADMIN V4.0</span>
+          </div>
+        </a>
+        <button id="sidebar-close-btn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-[var(--text-main)] hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Instructor Mini Badge -->
+      <div class="px-4 py-3 border-b border-[var(--border-card)] bg-black/10 sidebar-text">
+        <div class="flex items-center gap-2.5">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Bhuvan H L" class="w-8 h-8 rounded-full object-cover border border-emerald-500/40">
+          <div class="truncate">
+            <p class="text-xs font-semibold text-[var(--text-main)] truncate">Bhuvan H L</p>
+            <p class="text-[10px] text-slate-400 truncate">500-Hr YTTC • Mysuru</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Links (All 12 Modules) -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5" id="sidebar-nav">
+        <!-- 1. Overview -->
+        <a href="#/overview" data-route="overview" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">Overview</span>
+        </a>
+
+        <!-- 2. Students -->
+        <a href="#/students" data-route="students" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <div class="flex items-center gap-3 truncate">
+            <i data-lucide="users" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+            <span class="sidebar-text truncate">Students Directory</span>
+          </div>
+          <span id="nav-badge-students" class="sidebar-text text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">148</span>
+        </a>
+
+        <!-- 3. Courses & Plans -->
+        <a href="#/courses" data-route="courses" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="layers" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">Courses & Plans</span>
+        </a>
+
+        <!-- 4. LMS Curriculum -->
+        <a href="#/curriculum" data-route="curriculum" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <div class="flex items-center gap-3 truncate">
+            <i data-lucide="book-open" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+            <span class="sidebar-text truncate">LMS Curriculum</span>
+          </div>
+          <span class="sidebar-text text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">NEW</span>
+        </a>
+
+        <!-- 4b. LMS / Video Vault -->
+        <a href="#/videos" data-route="videos" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <div class="flex items-center gap-3 truncate">
+            <i data-lucide="video" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+            <span class="sidebar-text truncate">LMS Video Vault</span>
+          </div>
+          <span class="sidebar-text text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-emerald-950/60 text-emerald-400 border border-emerald-800/40">HD</span>
+        </a>
+
+        <!-- 5. Payments -->
+        <a href="#/payments" data-route="payments" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <div class="flex items-center gap-3 truncate">
+            <i data-lucide="credit-card" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+            <span class="sidebar-text truncate">Payments (YouPI-PG)</span>
+          </div>
+          <span id="nav-badge-pending-payments" class="sidebar-text text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-orbyn-pulse">5 Pending</span>
+        </a>
+
+        <!-- 6. Invoices -->
+        <a href="#/invoices" data-route="invoices" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="file-text" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">Invoices & GST</span>
+        </a>
+
+        <!-- 7. Bookings & Classes -->
+        <a href="#/bookings" data-route="bookings" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <div class="flex items-center gap-3 truncate">
+            <i data-lucide="calendar" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+            <span class="sidebar-text truncate">Bookings & Meet</span>
+          </div>
+          <span class="sidebar-text text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-emerald-900/40 text-emerald-300">5:45 AM</span>
+        </a>
+
+        <!-- 8. Communication -->
+        <a href="#/communication" data-route="communication" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="message-square" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">Communication Hub</span>
+        </a>
+
+        <!-- 9. Analytics & Reports -->
+        <a href="#/analytics" data-route="analytics" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">Analytics & Insights</span>
+        </a>
+
+        <!-- 10. Automations -->
+        <a href="#/automations" data-route="automations" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <div class="flex items-center gap-3 truncate">
+            <i data-lucide="zap" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+            <span class="sidebar-text truncate">Automations</span>
+          </div>
+          <span class="sidebar-text text-[10px] font-mono-code px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400">6 Active</span>
+        </a>
+
+        <!-- 11. Blogs -->
+        <a href="#/blogs" data-route="blogs" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="book-open" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">Blog Manager</span>
+        </a>
+
+        <!-- 12. Settings -->
+        <a href="#/settings" data-route="settings" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800/60 transition group">
+          <i data-lucide="settings" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400 shrink-0"></i>
+          <span class="sidebar-text truncate">System Settings</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Footer Quick Stats -->
+      <div class="p-3 border-t border-[#1E293B] sidebar-text">
+        <div class="rounded-xl bg-[#111827] border border-slate-800 p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-medium text-slate-400">Morning Batch</span>
+            <span class="text-[10px] font-mono-code text-emerald-400 font-semibold">84% FULL</span>
+          </div>
+          <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style="width: 84%"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 text-[10px] text-slate-400">
+            <span>42 / 50 Practitioners</span>
+            <a href="#/bookings" class="text-emerald-400 hover:underline">View</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. MAIN APPLICATION CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+
+      <!-- TOP HEADER BAR -->
+      <header class="h-16 glass-header border-b border-[#1E293B] sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 lg:px-8">
+        
+        <!-- Left: Sidebar Toggle + Global Search Prompt -->
+        <div class="flex items-center gap-3 flex-1 max-w-xl">
+          <button id="sidebar-toggle-btn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Search Bar with Ctrl+K trigger -->
+          <button id="command-palette-trigger" class="flex items-center justify-between w-full max-w-sm px-3.5 py-1.5 rounded-xl bg-[#151E2E] border border-slate-700/80 hover:border-slate-600 text-slate-400 text-xs transition group shadow-inner">
+            <div class="flex items-center gap-2">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 group-hover:text-emerald-400"></i>
+              <span>Search students, payments, actions...</span>
+            </div>
+            <kbd class="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono-code text-slate-300 bg-slate-800 rounded border border-slate-700">⌘K</kbd>
+          </button>
+        </div>
+
+        <!-- Right: Date Range Selector + Notifications + Theme Toggle + User Profile -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Date Filter Selector -->
+          <div class="relative hidden md:block">
+            <select id="header-date-filter" class="bg-[#151E2E] border border-slate-700 rounded-xl text-xs text-slate-200 px-3 py-1.5 pr-7 focus:outline-none focus:border-emerald-500 appearance-none cursor-pointer">
+              <option value="aug2026">August 2026 Batch</option>
+              <option value="today">Today's Class</option>
+              <option value="last7">Last 7 Days</option>
+              <option value="last30">Last 30 Days</option>
+              <option value="ytd">Year to Date 2026</option>
+              <option value="all">All Time</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-2.5 pointer-events-none"></i>
+          </div>
+
+          <!-- Notification Bell & Flyout -->
+          <div class="relative">
+            <button id="notifications-btn" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition relative">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="unread-notifications-count" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 ring-4 ring-[#0C111C]"></span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            <div id="notifications-dropdown" class="glass-dropdown absolute right-0 mt-2 w-80 rounded-2xl p-4 hidden z-50">
+              <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <h3 class="text-xs font-semibold text-white uppercase tracking-wider">Live System Events</h3>
+                <button id="mark-notifications-read-btn" class="text-[10px] text-emerald-400 hover:underline">Mark all read</button>
+              </div>
+              <div class="space-y-3 py-3" id="notifications-list">
+                <div class="flex items-start gap-2.5 text-xs">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 mt-1 shrink-0"></span>
+                  <div>
+                    <p class="text-slate-200 font-medium">New YouPI UTR 4219803456</p>
+                    <p class="text-[10px] text-slate-400">Sneha Patel paid ₹8,000 (VIP). Awaiting verification.</p>
+                    <span class="text-[9px] text-slate-500">20 mins ago</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 text-xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 mt-1 shrink-0"></span>
+                  <div>
+                    <p class="text-slate-200 font-medium">AI Verified: UTR 4218890123</p>
+                    <p class="text-[10px] text-slate-400">Priya Nair verified with 99% confidence match.</p>
+                    <span class="text-[9px] text-slate-500">2 hours ago</span>
+                  </div>
+                </div>
+                <div class="flex items-start gap-2.5 text-xs">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 mt-1 shrink-0"></span>
+                  <div>
+                    <p class="text-slate-200 font-medium">Morning Batch Reminder Sent</p>
+                    <p class="text-[10px] text-slate-400">42 WhatsApp messages delivered at 4:45 AM IST.</p>
+                    <span class="text-[9px] text-slate-500">Today</span>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-800 text-center">
+                <a href="#/communication" class="text-[11px] text-emerald-400 hover:underline font-medium">Open Communication Log →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button id="theme-toggle-btn" title="Toggle Dark / Light Theme" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition">
+            <i data-lucide="sun" id="theme-icon" class="w-5 h-5"></i>
+          </button>
+
+          <!-- User Profile & Dropdown -->
+          <div class="relative">
+            <button id="profile-dropdown-btn" class="flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-slate-800 transition">
+              <div class="relative">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" alt="Bhuvan H L" class="w-8 h-8 rounded-full object-cover border border-emerald-500">
+                <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0C111C]"></span>
+              </div>
+              <div class="hidden sm:block text-left pr-1">
+                <p class="text-xs font-semibold text-slate-200 leading-tight">Bhuvan H L</p>
+                <p class="text-[10px] text-emerald-400 font-mono-code">Super Admin</p>
+              </div>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+
+            <!-- Profile Menu Dropdown -->
+            <div id="profile-dropdown" class="glass-dropdown absolute right-0 mt-2 w-52 rounded-2xl p-2 hidden z-50">
+              <div class="px-3 py-2 border-b border-slate-800">
+                <p class="text-xs font-semibold text-white">Bhuvan H L</p>
+                <p class="text-[10px] text-slate-400 truncate">socialeopvtltd@gmail.com</p>
+              </div>
+              <div class="py-1">
+                <a href="#/settings" class="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-xl">
+                  <i data-lucide="sliders" class="w-4 h-4 text-slate-400"></i>
+                  <span>Account & UPI Settings</span>
+                </a>
+                <a href="/" target="_blank" class="flex items-center gap-2.5 px-3 py-2 text-xs text-slate-300 hover:text-white hover:bg-slate-800/80 rounded-xl">
+                  <i data-lucide="external-link" class="w-4 h-4 text-slate-400"></i>
+                  <span>View Public Landing Page</span>
+                </a>
+              </div>
+              <div class="pt-1 border-t border-slate-800">
+                <button id="admin-logout-btn" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-950/30 rounded-xl">
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- DYNAMIC MODULE VIEW INJECTION ROOT -->
+      <main id="app-view" class="flex-1 p-4 sm:p-6 lg:p-8 space-y-8">
+        <!-- Rendered by app.js router -->
+      </main>
+
+      <!-- Minimal Admin Footer -->
+      <footer class="border-t border-[#1E293B] py-4 px-6 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Bhuvan Maps Wellness Version 4.0 • Mysore Ashtanga & Hatha Tradition</span>
+        </div>
+        <div class="flex items-center gap-4 text-[11px]">
+          <span>Payee VPA: bhuvanhl2000-2@okhdfcbank</span>
+          <span>•</span>
+          <span>Canara Bank</span>
+          <span>•</span>
+          <a href="#/settings" class="hover:text-emerald-400">Config</a>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       GLOBAL COMMAND PALETTE (CTRL+K / CMD+K)
+       ========================================================================= -->
+  <div id="command-palette-modal" class="modal-overlay fixed inset-0 z-50 flex items-start justify-center pt-20 p-4 hidden">
+    <div class="orbyn-card w-full max-w-xl bg-[#111827] border border-slate-700 shadow-2xl rounded-2xl overflow-hidden modal-scale-enter">
+      <div class="relative flex items-center border-b border-slate-800 px-4 py-3">
+        <i data-lucide="search" class="w-5 h-5 text-emerald-400 mr-3"></i>
+        <input type="text" id="palette-search-input" placeholder="Type a command, page name, or search student..." 
+          class="w-full bg-transparent text-sm text-white focus:outline-none placeholder:text-slate-500">
+        <kbd class="text-[10px] font-mono-code text-slate-400 bg-slate-800 px-1.5 py-0.5 rounded border border-slate-700">ESC</kbd>
+      </div>
+
+      <div id="palette-results" class="max-h-96 overflow-y-auto p-2 space-y-1">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL CONTAINERS (Dynamically populated by app.js)
+       ========================================================================= -->
+  <!-- 1. Student Details Drawer -->
+  <div id="student-drawer-modal" class="modal-overlay fixed inset-0 z-50 flex justify-end hidden">
+    <div id="student-drawer-content" class="w-full max-w-xl bg-[#111827] border-l border-slate-800 h-full overflow-y-auto shadow-2xl p-6 drawer-enter">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 2. Add / Edit Student Modal -->
+  <div id="student-form-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-xl bg-[#111827] border border-slate-800 p-6 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto modal-scale-enter" id="student-form-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 3. Add / Edit Course Modal -->
+  <div id="course-form-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-lg bg-[#111827] border border-slate-800 p-6 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto modal-scale-enter" id="course-form-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 4. Video Vault Add / Edit & Preview Modal -->
+  <div id="video-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-2xl bg-[#111827] border border-slate-800 p-6 rounded-2xl shadow-2xl max-h-[90vh] overflow-y-auto modal-scale-enter" id="video-modal-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 5. Payment Proof & Verification Modal -->
+  <div id="payment-verify-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-lg bg-[#111827] border border-slate-800 p-6 rounded-2xl shadow-2xl modal-scale-enter" id="payment-verify-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 6. Printable Tax Invoice Modal -->
+  <div id="invoice-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-3xl bg-[#111827] border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-2xl max-h-[95vh] overflow-y-auto modal-scale-enter" id="invoice-modal-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 7. Broadcast Announcement Modal -->
+  <div id="broadcast-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-lg bg-[#111827] border border-slate-800 p-6 rounded-2xl shadow-2xl modal-scale-enter" id="broadcast-modal-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- 8. Blog Editor Modal -->
+  <div id="blog-editor-modal" class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+    <div class="orbyn-card w-full max-w-3xl bg-[#111827] border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-2xl max-h-[92vh] overflow-y-auto modal-scale-enter" id="blog-editor-content">
+      <!-- Injected -->
+    </div>
+  </div>
+
+  <!-- TOAST ALERTS CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- Module Application Script -->
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

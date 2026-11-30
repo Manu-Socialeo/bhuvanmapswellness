@@ -1,0 +1,32 @@
+{
+  "name": "bhuvan-wellness-yoga",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "python scripts/server.py",
+    "build": "node scripts/build.cjs",
+    "sync": "python scripts/sync_public.py",
+    "test:security": "node scripts/test_security_hardening.js",
+    "test:audit": "node scripts/test_security_audit.js",
+    "test:headers": "python scripts/test_security_headers.py",
+    "test:integration": "node scripts/test_admin_cms_integration.js",
+    "security:scan": "python scripts/scan_secrets_audit.py",
+    "verify:all": "python scripts/sync_public.py && node scripts/test_security_hardening.js && node scripts/test_security_audit.js && node scripts/test_admin_cms_integration.js && python scripts/test_security_headers.py && python scripts/scan_secrets_audit.py"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.16.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.5.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "vite": "^6.0.1"
+  }
+}

@@ -1,0 +1,9 @@
+# Robots.txt for Bhuvan Maps Wellness
+User-agent: *
+Allow: /
+Disallow: /api/secure-video
+Disallow: /api/admin
+Disallow: /admin/
+Disallow: /admin
+
+Sitemap: https://www.bhuvanmapswellness.com/sitemap.xml

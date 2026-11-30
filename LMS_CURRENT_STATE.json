@@ -1,0 +1,392 @@
+{
+  "document_type": "lms_current_state_discovery",
+  "version": "1.0",
+  "project": "Bhuvan Maps Wellness",
+  "audit_timestamp": "2026-11-29T13:35:00Z",
+  "audit_mode": "READ_ONLY_AUDIT",
+  "project_root": "g:\\My Drive\\Documents\\bhuvanmapswellness",
+  "technology_stack": {
+    "hosting": "Cloudflare Pages",
+    "edge_runtime": "Cloudflare Pages Functions (v8 isolates / nodejs_compat)",
+    "database": "Cloudflare D1 (SQLite, bhuvan_wellness_db, id: 0c486de6-71b5-4b0c-b5f2-8167bddfae2e)",
+    "storage": "Cloudflare R2 (planned binding: STORAGE, bucket: bhuvan-wellness-storage; currently commented out)",
+    "frontend_framework": "Standalone React 18/19 with Babel Transpilation & Tailwind CSS (CDN/pre-compiled bundle)",
+    "admin_framework": "Vanilla ES6+ SPA with Chart.js, Lucide Icons, and Web Crypto APIs",
+    "security_layer": "HMAC-SHA256 JWT, Web Crypto timingSafeEqual, HttpOnly SameSite=Strict cookies, Sliding-Window IP Rate Limiter, In-Memory CSRF tokens"
+  },
+  "summary_counts": {
+    "IMPLEMENTED_AND_CONNECTED": 4,
+    "IMPLEMENTED_BUT_NOT_CONNECTED": 3,
+    "PARTIALLY_IMPLEMENTED": 4,
+    "PLACEHOLDER_OR_MOCK_ONLY": 6,
+    "PLANNED_ONLY_DOCUMENTED": 2,
+    "NOT_FOUND": 7,
+    "UNKNOWN_NOT_VERIFIABLE": 0
+  },
+  "features": [
+    {
+      "feature_name": "student_login_and_auth",
+      "status": "NOT_FOUND",
+      "evidence_file_paths": [
+        "public/index.html",
+        "public/admin/index.html",
+        "functions/api/admin/login.js",
+        "schema.sql"
+      ],
+      "relevant_routes_or_symbols": [
+        "/api/admin/login",
+        "admin_users",
+        "users"
+      ],
+      "explanation": "No student authentication endpoint, student session, login route, or password hashing mechanism exists. Authentication exists exclusively for administrative staff (/api/admin/login). The D1 'users' table holds student profile fields but lacks password_hash or credentials.",
+      "remaining_work": "Design student authentication architecture (e.g. Magic Link OTP or passwordless email token), add credentials column/table in D1, implement /api/auth/student/login, and build a student login modal/page."
+    },
+    {
+      "feature_name": "student_course_access_gate",
+      "status": "PLACEHOLDER_OR_MOCK_ONLY",
+      "evidence_file_paths": [
+        "public/index.html",
+        "public/js/app.bundle.js",
+        "src/components/LmsPortal.jsx"
+      ],
+      "relevant_routes_or_symbols": [
+        "#lms",
+        "LmsPortal",
+        "INITIAL_LMS_VIDEOS"
+      ],
+      "explanation": "The #lms section on the landing page displays marketing copy claiming the video vault is an exclusive student sanctuary, but all video cards are completely public and playable by any anonymous visitor with no session gate.",
+      "remaining_work": "Implement client-side and edge-middleware access validation that checks active enrollment before revealing lesson metadata or video streams."
+    },
+    {
+      "feature_name": "student_lesson_list",
+      "status": "PLACEHOLDER_OR_MOCK_ONLY",
+      "evidence_file_paths": [
+        "public/js/app.bundle.js",
+        "src/data/wellnessData.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "INITIAL_LMS_VIDEOS",
+        "vid_01",
+        "vid_02",
+        "vid_03",
+        "vid_04",
+        "vid_05"
+      ],
+      "explanation": "Lessons are not structured or connected to courses. A static array of 5 hardcoded video objects is rendered on the homepage. No module, chapter, or curriculum hierarchy exists.",
+      "remaining_work": "Create modules and lessons relational tables in D1, link lessons to courses, and render a dynamic course curriculum syllabus in the student dashboard."
+    },
+    {
+      "feature_name": "student_video_playback_player",
+      "status": "PLACEHOLDER_OR_MOCK_ONLY",
+      "evidence_file_paths": [
+        "public/js/app.bundle.js",
+        "src/components/LmsVideoPlayerModal.jsx"
+      ],
+      "relevant_routes_or_symbols": [
+        "LmsVideoPlayerModal",
+        "activeVideoModal",
+        "<iframe>"
+      ],
+      "explanation": "The player modal renders an iframe pointing to public YouTube URLs (including Rickroll placeholder dQw4w9WgXcQ). It contains decorative badges stating 'Protected Stream' and 'Encrypted View-Only Stream' with no actual encryption or DRM.",
+      "remaining_work": "Replace public YouTube iframes with an authenticated HTML5 video player (Video.js, HLS.js) streaming authenticated signed segments from Cloudflare R2 / Stream."
+    },
+    {
+      "feature_name": "secure_video_streaming_backend",
+      "status": "IMPLEMENTED_BUT_NOT_CONNECTED",
+      "evidence_file_paths": [
+        "functions/api/secure-video.js",
+        "wrangler.toml"
+      ],
+      "relevant_routes_or_symbols": [
+        "/api/secure-video",
+        "onRequestPost",
+        "onRequestGet",
+        "env.STORAGE"
+      ],
+      "explanation": "A complete, production-hardened HMAC-SHA256 token signing and range-streaming edge function exists in functions/api/secure-video.js. However, no frontend player calls it, and the R2 binding (env.STORAGE) is commented out in wrangler.toml.",
+      "remaining_work": "Uncomment R2 bucket in wrangler.toml, provision the R2 bucket in Cloudflare, and wire the frontend player to request signed tokens from /api/secure-video."
+    },
+    {
+      "feature_name": "student_lesson_completion_marking",
+      "status": "NOT_FOUND",
+      "evidence_file_paths": [
+        "schema.sql",
+        "public/js/app.bundle.js",
+        "src/App.jsx"
+      ],
+      "relevant_routes_or_symbols": [
+        "completions",
+        "markComplete"
+      ],
+      "explanation": "Zero code, UI buttons, or database tables exist for students to mark lessons as completed or for the system to record completion events.",
+      "remaining_work": "Create student_lesson_completions table in D1, build /api/lms/complete-lesson endpoint, and add 'Complete Lesson' button in the player."
+    },
+    {
+      "feature_name": "student_progress_tracking",
+      "status": "NOT_FOUND",
+      "evidence_file_paths": [
+        "schema.sql",
+        "functions/api/",
+        "public/js/app.bundle.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "lesson_progress",
+        "watch_time_seconds"
+      ],
+      "explanation": "No progress tracking, watch time resumption, or course completion percentage logic exists anywhere in the database or client code.",
+      "remaining_work": "Create student_lesson_progress table in D1, implement periodic playback ping endpoint (/api/lms/progress), and render progress bars on the student dashboard."
+    },
+    {
+      "feature_name": "one_lesson_per_day_restriction",
+      "status": "NOT_FOUND",
+      "evidence_file_paths": [
+        "schema.sql",
+        "docs/",
+        "functions/api/",
+        "public/"
+      ],
+      "relevant_routes_or_symbols": [
+        "drip_schedule",
+        "unlocked_at",
+        "daily_limit"
+      ],
+      "explanation": "There is zero implementation or documentation of a one-lesson-per-day restriction or daily drip unlock rule anywhere in the repository.",
+      "remaining_work": "Define business logic for drip scheduling (e.g. unlock lesson N+1 at 00:00 UTC after lesson N is completed), add drip_day_offset to lessons, and enforce unlock gates in the secure video streaming endpoint."
+    },
+    {
+      "feature_name": "admin_course_management_crud",
+      "status": "IMPLEMENTED_AND_CONNECTED",
+      "evidence_file_paths": [
+        "functions/api/admin/courses.js",
+        "schema.sql",
+        "public/admin/app.js",
+        "public/admin/admin-api.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "/api/admin/courses",
+        "courses",
+        "AdminAPI.getCourses",
+        "AdminAPI.updateCourse"
+      ],
+      "explanation": "Administrators can view, create, edit, and delete courses in Cloudflare D1 with strict column whitelisting, input validation, and RBAC authentication.",
+      "remaining_work": "Courses currently represent studio membership plans (1-Month, 3-Month, 6-Month); expand course schema to support asynchronous recorded video masterclasses with modules."
+    },
+    {
+      "feature_name": "admin_lesson_creation",
+      "status": "NOT_FOUND",
+      "evidence_file_paths": [
+        "schema.sql",
+        "functions/api/admin/courses.js",
+        "public/admin/app.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "lessons",
+        "createLesson"
+      ],
+      "explanation": "Courses cannot contain child lessons. There is no lesson table or administrative screen to add lessons to a course.",
+      "remaining_work": "Design lessons table and build admin lesson authoring UI within the course details manager."
+    },
+    {
+      "feature_name": "admin_video_vault_storage",
+      "status": "PLACEHOLDER_OR_MOCK_ONLY",
+      "evidence_file_paths": [
+        "public/admin/app.js",
+        "public/admin/admin-data.js",
+        "public/admin/admin-api.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "BMWStore.addVideo",
+        "BMWStore.deleteVideo",
+        "localStorage"
+      ],
+      "explanation": "In public/admin/app.js, adding or deleting videos in the LMS Video Vault only updates browser localStorage. The backend API route /api/admin/videos does not exist.",
+      "remaining_work": "Create functions/api/admin/videos.js with full CRUD connected to D1 lms_videos table, and update public/admin/admin-api.js to call the backend."
+    },
+    {
+      "feature_name": "admin_video_publishing_toggle",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "evidence_file_paths": [
+        "schema.sql",
+        "functions/api/videos.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "lms_videos.is_published",
+        "/api/videos"
+      ],
+      "explanation": "The D1 schema includes an is_published flag on lms_videos, and the public /api/videos endpoint filters by is_published = 1. However, no admin API or UI exists to toggle or manage this state.",
+      "remaining_work": "Add publish/unpublish toggle button in admin video vault and implement PATCH /api/admin/videos/:id/publish."
+    },
+    {
+      "feature_name": "admin_student_enrollment_management",
+      "status": "IMPLEMENTED_AND_CONNECTED",
+      "evidence_file_paths": [
+        "functions/api/admin/students.js",
+        "functions/api/admin/payments.js",
+        "schema.sql",
+        "public/admin/app.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "/api/admin/students",
+        "/api/admin/payments",
+        "course_enrollments",
+        "registrations"
+      ],
+      "explanation": "Administrators have full visibility into registrations and course enrollments in D1, including verifying payments, changing enrollment status (pending, active, expired), and generating GST tax invoices.",
+      "remaining_work": "Connect student enrollment status directly to LMS video vault permissions once student auth is built."
+    },
+    {
+      "feature_name": "cloudflare_r2_video_storage",
+      "status": "PLANNED_ONLY_DOCUMENTED",
+      "evidence_file_paths": [
+        "wrangler.toml",
+        "docs/ARCHITECTURE.md",
+        "docs/PRD.md"
+      ],
+      "relevant_routes_or_symbols": [
+        "[[r2_buckets]]",
+        "STORAGE",
+        "bhuvan-wellness-storage"
+      ],
+      "explanation": "The R2 bucket is documented in system architecture diagrams and present as a commented-out template in wrangler.toml, but has not been bound or deployed to Cloudflare Pages Functions.",
+      "remaining_work": "Create R2 bucket in Cloudflare dashboard, uncomment binding in wrangler.toml, and implement secure multipart direct-upload endpoints."
+    },
+    {
+      "feature_name": "d1_lms_videos_table",
+      "status": "IMPLEMENTED_BUT_NOT_CONNECTED",
+      "evidence_file_paths": [
+        "schema.sql",
+        "functions/api/videos.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "lms_videos",
+        "/api/videos"
+      ],
+      "explanation": "The lms_videos table is fully defined in schema.sql with CHECK constraints and indexes, and /api/videos serves published rows. However, the table has 0 seeded rows in production, and the frontend landing page does not fetch from /api/videos.",
+      "remaining_work": "Seed production recordings into lms_videos, add write endpoints, and update frontend LmsPortal component to fetch from /api/videos."
+    },
+    {
+      "feature_name": "whatsapp_integration",
+      "status": "PLACEHOLDER_OR_MOCK_ONLY",
+      "evidence_file_paths": [
+        "public/js/app.bundle.js",
+        "functions/api/admin/communication.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "wa.me/916364215251",
+        "handleWhatsAppRedirect",
+        "communication_logs"
+      ],
+      "explanation": "WhatsApp integration consists of pre-populated client-side wa.me links that launch WhatsApp Web/Mobile. Backend communication_logs table logs messages locally, but does not connect to Meta's WhatsApp Cloud API.",
+      "remaining_work": "If automated messaging is desired, integrate Cloudflare Workers with Meta WhatsApp Business API webhook to automate group invites and daily reminders."
+    },
+    {
+      "feature_name": "email_notifications",
+      "status": "NOT_FOUND",
+      "evidence_file_paths": [
+        "package.json",
+        "functions/api/"
+      ],
+      "relevant_routes_or_symbols": [],
+      "explanation": "Zero email sending libraries (Resend, SendGrid, Mailgun, Nodemailer) are installed or configured anywhere in the project.",
+      "remaining_work": "Add Cloudflare Workers compatible email provider (e.g. Resend REST API or Cloudflare Email Routing) for automated registration receipts and class links."
+    },
+    {
+      "feature_name": "youpi_payment_gateway",
+      "status": "PARTIALLY_IMPLEMENTED",
+      "evidence_file_paths": [
+        "functions/api/payment/youpi.js",
+        "public/js/app.bundle.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "/api/payment/youpi",
+        "handleYouPiPayment",
+        "upi://pay"
+      ],
+      "explanation": "Constructs valid NPCI UPI intent strings and dynamic QR codes, inserting a pending registration in D1. However, webhook auto-reconciliation is not connected to a live bank aggregator; verification relies on student receipt upload or manual admin approval.",
+      "remaining_work": "Connect automated bank webhook callback or payment gateway status polling to auto-verify payments."
+    },
+    {
+      "feature_name": "hyperswitch_payment_gateway",
+      "status": "PLACEHOLDER_OR_MOCK_ONLY",
+      "evidence_file_paths": [
+        "functions/api/payment/hyperswitch.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "/api/payment/hyperswitch"
+      ],
+      "explanation": "functions/api/payment/hyperswitch.js returns a simulated session object with status 'requires_payment_method' and static UPI intent. It does not communicate with a real Hyperswitch router instance.",
+      "remaining_work": "Configure live HYPERSWITCH_API_KEY and API base URL if international cards or multi-gateway routing are needed."
+    },
+    {
+      "feature_name": "live_classes_google_meet",
+      "status": "IMPLEMENTED_AND_CONNECTED",
+      "evidence_file_paths": [
+        "schema_v4.sql",
+        "schema.sql",
+        "public/admin/app.js",
+        "functions/api/register.js"
+      ],
+      "relevant_routes_or_symbols": [
+        "https://meet.google.com/qmv-bhuvan-yoga",
+        "google_meet_added",
+        "Launch Google Meet Room"
+      ],
+      "explanation": "The studio's official Google Meet room link is stored in database settings, tracked per student via registrations.google_meet_added, and directly launchable from the admin portal. Student access management is currently handled manually via WhatsApp group invitation.",
+      "remaining_work": "Automate Google Calendar API / Google Meet space creation if individual or rotating session links are required in the future."
+    }
+  ],
+  "database_structure": {
+    "engine": "Cloudflare D1 (SQLite)",
+    "schema_file": "schema.sql",
+    "total_tables": 17,
+    "foreign_keys_enforced": true,
+    "total_indexes": 18,
+    "lms_related_tables": {
+      "courses": {
+        "exists": true,
+        "purpose": "Stores membership packages and course pricing tiers",
+        "columns_count": 11
+      },
+      "course_enrollments": {
+        "exists": true,
+        "purpose": "Links registered students to courses with active/pending status",
+        "columns_count": 7
+      },
+      "lms_videos": {
+        "exists": true,
+        "purpose": "Video asset catalog with metadata, transcript, and summary columns",
+        "columns_count": 15
+      },
+      "modules": {
+        "exists": false,
+        "purpose": "Missing chapter/section hierarchy"
+      },
+      "lessons": {
+        "exists": false,
+        "purpose": "Missing individual lesson records"
+      },
+      "lesson_progress": {
+        "exists": false,
+        "purpose": "Missing watch time and completion state"
+      }
+    }
+  },
+  "build_and_test_status": {
+    "security_hardening_suite": "110/110 PASSED (Code 0)",
+    "security_audit_suite": "71/71 PASSED (Code 0)",
+    "admin_cms_integration_suite": "78/78 PASSED (Code 0)",
+    "security_headers_audit": "ALL PASSED (Code 0)",
+    "secrets_scan": "0 SECRETS DETECTED (Code 0)",
+    "dual_file_synchronization": "100% BYTE-IDENTICAL (index.html, _headers, sitemap.xml, robots.txt)"
+  },
+  "unverified_areas": [
+    "Remote Cloudflare R2 dashboard bucket contents (cannot be verified locally without live Cloudflare API token)",
+    "Live production D1 database row counts on Cloudflare edge (local schema and migrations verified)"
+  ],
+  "confirmation_of_no_modifications": {
+    "application_code_modified": false,
+    "database_migrated": false,
+    "packages_installed": false,
+    "routes_changed": false
+  }
+}

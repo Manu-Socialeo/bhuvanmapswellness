@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  CORE LANDING PAGES                        -->
+  <!-- ══════════════════════════════════════════ -->
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/og_share.jpg</image:loc>
+      <image:title>Bhuvan Maps Wellness — Mysore Classical Yoga Online</image:title>
+      <image:caption>Authentic Mysore yoga morning batch on Google Meet with Bhuvan H L, Mysuru, Karnataka</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/classes/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/class_hatha.jpg</image:loc>
+      <image:title>Bhuvan Maps Wellness Yoga Classes Catalog</image:title>
+      <image:caption>Authentic Mysore yoga disciplines: Beginner, Vinyasa Flow, Classical Hatha, Power Yoga, Flexible Schedules, and Custom 1-on-1 Transformation</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/gallery/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/about_bhuvan_studio.jpg</image:loc>
+      <image:title>Bhuvan Maps Wellness Workshop and Studio Gallery</image:title>
+      <image:caption>Visual archive of classical Mysore immersions, singing bowl sound baths, and retreat workshops by Bhuvan H L</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/terms/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/privacy/</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  BLOG ARTICLES (20 published)              -->
+  <!-- ══════════════════════════════════════════ -->
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/complete-guide-to-hatha-yoga-for-beginners</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/class_hatha.jpg</image:loc>
+      <image:title>Hatha Yoga for Beginners: Postures, Philosophy &amp; Routine</image:title>
+      <image:caption>Discover the foundational science of classical Hatha Yoga. Learn how intentional posture holds, conscious breathwork, and Mysore lineage alignment harmonize body and mind.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/science-of-pranayama-breathwork-nervous-system</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/lms_vid_01.jpg</image:loc>
+      <image:title>The Science of Pranayama: Rewiring the Nervous System</image:title>
+      <image:caption>Dive into the neurobiology of yogic breathwork. Discover how conscious manipulation of respiration alters brainwave patterns, elevates HRV, and modulates autonomic tone.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/overcoming-morning-stiffness-15-minute-sequence</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/benefits_prayer_pose.jpg</image:loc>
+      <image:title>Overcoming Morning Stiffness: 15-Min Joint Sequence</image:title>
+      <image:caption>Wake up with aching joints and lower back tightness? Learn the biological causes of morning stiffness and master a clinically structured 15-minute routine to restore fluid mobility.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/sound-healing-tibetan-bowls-clinical-benefits</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/about_studio_interior.jpg</image:loc>
+      <image:title>Sound Healing with Tibetan Bowls: Clinical Science</image:title>
+      <image:caption>How do metal singing bowls produce profound mental silence and cellular healing? Discover the clinical biophysics of acoustic resonance, brainwave entrainment, and Nada Yoga.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/desk-workers-posture-correction-tech-neck</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/pricing_basic.jpg</image:loc>
+      <image:title>Desk Worker Posture: 7 Asanas to Reverse Tech Neck</image:title>
+      <image:caption>Slumping over laptops and smartphones is wreaking havoc on cervical spines. Discover the clinical mechanics of Upper Crossed Syndrome and 7 targeted asanas to restore spinal alignment.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/kundalini-awakening-myths-vs-reality</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/hero_bhuvan_meditation.jpg</image:loc>
+      <image:title>Kundalini Awakening: Myths vs Reality in Tantra</image:title>
+      <image:caption>Separate sensationalized New Age mythology from genuine Tantric science. Learn the authentic neuro-energetic reality of Kundalini Shakti and safe sadhana.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/yoga-nidra-deep-sleep-conscious-relaxation</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/lms_vid_04.jpg</image:loc>
+      <image:title>Yoga Nidra for Deep Sleep: 30 Mins vs 3 Hours Rest</image:title>
+      <image:caption>Struggling with insomnia and chronic exhaustion? Discover the clinical science of Yoga Nidra and how 30 minutes of conscious relaxation resets cellular fatigue.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/ayurvedic-nutrition-sattvic-diet-yoga</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/about_bhuvan_studio.jpg</image:loc>
+      <image:title>Ayurvedic Nutrition for Yogis: Ahara &amp; Sattvic Diet</image:title>
+      <image:caption>Food is the fuel of consciousness. Discover how ancient Ayurvedic Ahara rules and the Sattvic diet ignite digestive Agni, balance doshas, and elevate your asana practice.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/vagus-nerve-activation-chanting-ujjayi</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/contact_lotus_meditation.jpg</image:loc>
+      <image:title>Vagus Nerve Stimulation: Om Chanting &amp; Ujjayi Breath</image:title>
+      <image:caption>Discover how the 10th cranial nerve dictates stress resilience. Learn how the acoustic vibration of Om chanting and Ujjayi breath directly stimulate the vagus nerve.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/managing-chronic-lower-back-pain-therapeutic-yoga</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/class_beginner.jpg</image:loc>
+      <image:title>Managing Lower Back Pain: Evidence-Based Yoga Routine</image:title>
+      <image:caption>Chronic lower back pain affects 80% of adults. Discover the clinical biomechanics of lumbar stabilization and a gentle, evidence-based sequence that relieves pain safely.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/corporate-wellness-roi-employee-health</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/pricing_premium.jpg</image:loc>
+      <image:title>Corporate Wellness ROI: Why Companies Invest in Yoga</image:title>
+      <image:caption>Workplace burnout and musculoskeletal injuries cost organizations billions annually. Discover the clinical and economic data proving corporate yoga yields a 3.27-to-1 ROI.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/surya-namaskar-demystified-12-poses-mantras</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/pricing_vip.jpg</image:loc>
+      <image:title>Surya Namaskar Demystified: 12 Poses &amp; Bija Mantras</image:title>
+      <image:caption>Surya Namaskar is far more than physical calisthenics. Unlock the classical 12-pose sequence, solar Bija mantras, chakra focal points, and physiological science.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/yoga-for-womens-hormonal-health</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/avatar_emma.jpg</image:loc>
+      <image:title>Yoga for Women's Hormone Health: Cycles &amp; Menopause</image:title>
+      <image:caption>From irregular cycles and PCOS to perimenopausal hot flashes, female hormonal balance is delicate. Learn how targeted yoga regulates the neuroendocrine axis naturally.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/anatomy-of-spinal-twists-detox-mobility</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/class_vinyasa.jpg</image:loc>
+      <image:title>Anatomy of Spinal Twists: Discs, Detox &amp; Alignment</image:title>
+      <image:caption>Explore the true clinical anatomy of spinal rotation, facet joint orientation, disc nutrition, and safe rotational mechanics.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/kapalabhati-breath-of-fire-guide-benefits</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/lms_vid_03.jpg</image:loc>
+      <image:title>Kapalabhati Breath of Fire: Physiology &amp; Full Guide</image:title>
+      <image:caption>Experience the cleansing power of the Skull Shining Breath. Discover the neurophysiology, metabolic activation, and classical Shatkarma roots of Kapalabhati.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/mindfulness-meditation-vs-yogic-dhyana</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/lms_vid_05.jpg</image:loc>
+      <image:title>Mindfulness vs Yogic Dhyana: Core Distinctions</image:title>
+      <image:caption>Is mindfulness the same as yogic meditation? Explore the profound philosophical, energetic, and neurological distinctions between open awareness and yogic absorption.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/building-core-strength-with-yoga-asanas</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/class_power.jpg</image:loc>
+      <image:title>Building True Core Stability with Yogic Asanas</image:title>
+      <image:caption>Learn how classical yogic asanas build functional, 360-degree core stability from the deep pelvic floor up.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/living-the-yamas-ahimsa-satya-modern-life</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/og_share.jpg</image:loc>
+      <image:title>Living the Yamas: Ahimsa and Satya in Modern Work</image:title>
+      <image:caption>Discover how Patanjali's Yamas — Ahimsa, Satya, and Aparigraha — provide an unshakeable ethical compass in corporate life.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/yin-yoga-fascia-release-joint-longevity</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/lms_vid_02.jpg</image:loc>
+      <image:title>Yin Yoga for Fascia: Prolonged Holds for Longevity</image:title>
+      <image:caption>Muscles love rhythmic movement; fascia and joints love prolonged stillness. Explore the clinical science of Yin Yoga and how 5-minute holds rebuild connective tissue.</image:caption>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://www.bhuvanmapswellness.com/blogs/designing-sacred-home-yoga-space-vastu</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <image:image>
+      <image:loc>https://www.bhuvanmapswellness.com/images/about_studio_interior.jpg</image:loc>
+      <image:title>Designing a Sacred Home Yoga Space: Vastu &amp; Intent</image:title>
+      <image:caption>Discover how ancient Vastu Shastra principles, sacred geometry, and modern environmental psychology transform a room into a sanctuary.</image:caption>
+    </image:image>
+  </url>
+
+</urlset>
