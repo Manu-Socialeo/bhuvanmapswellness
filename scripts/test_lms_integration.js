@@ -21,6 +21,7 @@ import {
 } from '../functions/api/_utils.js';
 
 import { onRequestPost as paymentsPost } from '../functions/api/admin/payments.js';
+import { onRequestGet as adminStudentsGet } from '../functions/api/admin/students.js';
 import {
   onRequestGet as adminProgrammesGet,
   onRequestPost as adminProgrammesPost,
@@ -600,7 +601,8 @@ async function runLmsIntegrationSuite() {
       height: "180 cm",
       weight: "74 kg",
       max_heart_rate: "185 bpm",
-      weight_logs: [{ date: "Today", weight: "74 kg", change: "+0.5 kg", time: "07:30" }]
+      weight_logs: [{ date: "Today", weight: "74 kg", change: "+0.5 kg", time: "07:30" }],
+      preferences: { favorites: ["trn-2"], newsletter_subscribed: true, workout_history: [{ id: "trn-2", title: "Power Yoga Flow" }] }
     })
   });
   const updateProfileRes = await studentAuthPost({ request: updateProfileReq, env: mockEnv });
@@ -615,6 +617,29 @@ async function runLmsIntegrationSuite() {
   assert(verifyMeData.user.height === "180 cm", "Updated height persists in authenticated profile");
   assert(verifyMeData.user.weight === "74 kg", "Updated weight persists in authenticated profile");
   assert(verifyMeData.user.weight_logs?.length === 1, "Updated weight logs persist in authenticated profile");
+  assert(verifyMeData.user.preferences?.favorites?.includes("trn-2"), "Updated favorites persist in preferences");
+
+  // Verify Admin Students Directory API receives all LMS profile data
+  const adminStudentsReq = new Request("https://www.bhuvanmapswellness.com/api/admin/students", {
+    method: "GET",
+    headers: {
+      "Authorization": `Bearer ${adminToken}`,
+      "Origin": "https://www.bhuvanmapswellness.com"
+    }
+  });
+  const adminStudentsRes = await adminStudentsGet({
+    request: adminStudentsReq,
+    env: mockEnv,
+    data: { user: { email: "admin@bhuvanwellness.com", role: ROLES.SUPERADMIN } }
+  });
+  const adminStudentsData = await adminStudentsRes.json();
+  const aaravAdminRow = (adminStudentsData.students || []).find(s => s.email === "aarav.sharma@example.com");
+  assert(Boolean(aaravAdminRow), "Admin Students API returns student record");
+  assert(aaravAdminRow.fullName === "Aarav S. Sharma", "Admin Students API reflects student's updated LMS full name");
+  assert(aaravAdminRow.height === "180 cm", "Admin Students API reflects student's LMS height");
+  assert(aaravAdminRow.maxHeartRate === "185 bpm", "Admin Students API reflects student's LMS max heart rate");
+  assert(aaravAdminRow.weightLogs?.length === 1, "Admin Students API reflects student's LMS weight logs");
+  assert(aaravAdminRow.preferences?.newsletter_subscribed === true, "Admin Students API reflects student's LMS newsletter opt-in");
 
   // -------------------------------------------------------------------------
   // 5. STUDENT DASHBOARD, PROGRAMMES CATALOG & LIVE SESSIONS

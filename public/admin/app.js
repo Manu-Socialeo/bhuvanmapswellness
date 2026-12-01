@@ -1155,6 +1155,52 @@ function openStudentDrawer(studentId) {
         </div>
       </div>
 
+      <!-- LMS Portal Profile & Health Metrics -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">LMS Portal Profile & Health Metrics</label>
+          <span class="text-[10px] font-mono-code px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+            ${student.completedLessons || 0} Lessons Done
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800">
+            <span class="text-slate-500 block text-[10px]">Date of Birth</span>
+            <span class="text-slate-200 font-medium">${student.dob || 'Not specified'}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800">
+            <span class="text-slate-500 block text-[10px]">Height</span>
+            <span class="text-slate-200 font-medium">${student.height || 'Not specified'}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800">
+            <span class="text-slate-500 block text-[10px]">Weight</span>
+            <span class="text-slate-200 font-medium">${student.weightDisplay || (student.weight ? student.weight + ' kg' : 'Not specified')}</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800">
+            <span class="text-slate-500 block text-[10px]">Max Heart Rate</span>
+            <span class="text-slate-200 font-medium">${student.maxHeartRate || 'Not specified'}</span>
+          </div>
+        </div>
+        ${Array.isArray(student.weightLogs) && student.weightLogs.length > 0 ? `
+          <div class="p-3 rounded-xl bg-slate-900/40 border border-slate-800 space-y-1.5">
+            <span class="text-[10px] font-semibold text-slate-400 uppercase block">Recent Weight Tracking Logs</span>
+            ${student.weightLogs.slice(0, 3).map(w => `
+              <div class="flex items-center justify-between text-[11px] text-slate-300 border-t border-slate-800/70 pt-1">
+                <span>${w.date || ''} (${w.time || ''})</span>
+                <span class="font-mono-code font-semibold text-emerald-400">${w.weight || ''} <span class="text-slate-500">(${w.change || ''})</span></span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${student.preferences ? `
+          <div class="flex flex-wrap gap-1.5 text-[10px]">
+            ${student.preferences.newsletter_subscribed ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Newsletter Subscribed</span>' : ''}
+            ${Array.isArray(student.preferences.favorites) && student.preferences.favorites.length > 0 ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/30">${student.preferences.favorites.length} Favorites</span>` : ''}
+            ${Array.isArray(student.preferences.workout_history) && student.preferences.workout_history.length > 0 ? `<span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">${student.preferences.workout_history.length} Workouts Logged</span>` : ''}
+          </div>
+        ` : ''}
+      </div>
+
       <!-- Notes -->
       <div class="space-y-2">
         <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Instructor Clinical Notes</label>

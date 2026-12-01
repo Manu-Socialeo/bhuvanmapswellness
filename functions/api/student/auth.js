@@ -1100,7 +1100,39 @@ async function handleUpdateProfile(request, env) {
   const weight = body.weight !== undefined ? String(body.weight || "").slice(0, 30) : null;
   const maxHeartRate = body.max_heart_rate !== undefined ? String(body.max_heart_rate || "").slice(0, 30) : null;
   const weightLogs = body.weight_logs !== undefined ? (typeof body.weight_logs === 'object' ? JSON.stringify(body.weight_logs) : String(body.weight_logs)) : null;
-  const preferences = body.preferences !== undefined ? (typeof body.preferences === 'object' ? JSON.stringify(body.preferences) : String(body.preferences)) : null;
+
+  let mergedPreferences = null;
+  if (body.preferences !== undefined && body.preferences !== null) {
+    let incomingPrefs = body.preferences;
+    if (typeof incomingPrefs === 'string') {
+      try { incomingPrefs = JSON.parse(incomingPrefs); } catch { incomingPrefs = {}; }
+    }
+    let existingPrefs = {};
+    try {
+      const existingProfile = await getStudentProfile(env, user.id);
+      if (existingProfile?.preferences) {
+        existingPrefs = JSON.parse(existingProfile.preferences);
+      }
+    } catch {}
+    const combined = { ...existingPrefs, ...incomingPrefs };
+    mergedPreferences = JSON.stringify(combined);
+
+    // Log newsletter subscription to communication_logs so Admin sees it
+    if (incomingPrefs.newsletter_subscribed && !existingPrefs.newsletter_subscribed) {
+      try {
+        const commId = "comm_" + crypto.randomUUID().slice(0, 12);
+        await env.DB.prepare(
+          `INSERT INTO communication_logs (id, recipient, type, subject, message, status)
+           VALUES (?, ?, 'email', 'Newsletter Subscription (LMS Portal)', ?, 'delivered')`
+        ).bind(
+          commId,
+          incomingPrefs.newsletter_email || user.email,
+          `Student ${updatedFullName} (${user.email}) subscribed to the studio newsletter from the LMS Portal.`
+        ).run();
+      } catch {}
+    }
+  }
+  const preferences = mergedPreferences;
 
   try {
     await env.DB.prepare(`

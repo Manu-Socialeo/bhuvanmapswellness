@@ -1096,22 +1096,78 @@
     // TRAININGS PAGE (4-Column Responsive Grid matching Image 2)
     // ============================================================
     function TrainingsPage() {
+      const { user, setUser } = useAuth();
       const [filter, setFilter] = useState('Beginner');
       const [durationFilter, setDurationFilter] = useState('all');
       const [selectedTraining, setSelectedTraining] = useState(null);
+      const [lmsProgrammes, setLmsProgrammes] = useState([]);
       const [favorites, setFavorites] = useState(() => {
+        if (user?.preferences?.favorites && Array.isArray(user.preferences.favorites)) {
+          return user.preferences.favorites;
+        }
         try {
           return JSON.parse(localStorage.getItem('student_favorites') || '[]');
-        } catch { return ['trn-2', 'trn-4']; }
+        } catch { return []; }
       });
 
-      const toggleFavorite = (id, e) => {
+      useEffect(() => {
+        if (user?.preferences?.favorites && Array.isArray(user.preferences.favorites)) {
+          setFavorites(user.preferences.favorites);
+        }
+      }, [user]);
+
+      useEffect(() => {
+        apiFetch('/api/student/programmes')
+          .then(d => {
+            if (d && Array.isArray(d.programmes)) {
+              setLmsProgrammes(d.programmes);
+            }
+          })
+          .catch(() => {});
+      }, []);
+
+      const toggleFavorite = async (id, e) => {
         e && e.stopPropagation();
-        setFavorites(prev => {
-          const next = prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id];
-          try { localStorage.setItem('student_favorites', JSON.stringify(next)); } catch {}
-          return next;
-        });
+        const next = favorites.includes(id) ? favorites.filter(x => x !== id) : [...favorites, id];
+        setFavorites(next);
+        try { localStorage.setItem('student_favorites', JSON.stringify(next)); } catch {}
+        try {
+          await apiFetch('/api/student/auth?action=update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preferences: { favorites: next } })
+          });
+          if (user && setUser) {
+            setUser({ ...user, preferences: { ...(user.preferences || {}), favorites: next } });
+          }
+        } catch {}
+      };
+
+      const logTrainingWorkout = async (training) => {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+        const entry = {
+          id: training.id,
+          title: training.title,
+          image: training.image,
+          duration: training.duration,
+          date: dateStr,
+          time: `${timeStr} • ${training.duration}`,
+          completed: true
+        };
+        const existingHistory = Array.isArray(user?.preferences?.workout_history) ? user.preferences.workout_history : [];
+        const updatedHistory = [entry, ...existingHistory].slice(0, 30);
+        try {
+          await apiFetch('/api/student/auth?action=update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preferences: { workout_history: updatedHistory } })
+          });
+          if (user && setUser) {
+            setUser({ ...user, preferences: { ...(user.preferences || {}), workout_history: updatedHistory } });
+          }
+        } catch {}
       };
 
       const trainings = [
@@ -1443,12 +1499,13 @@
               React.createElement('div', { className: 'flex items-center gap-3 pt-2' },
                 React.createElement('button', {
                   type: 'button',
-                  onClick: () => {
+                  onClick: async () => {
+                    await logTrainingWorkout(selectedTraining);
                     setSelectedTraining(null);
-                    navigate('#/activity');
+                    navigate('#/profile');
                   },
                   className: 'flex-1 py-3 bg-[#10B981] hover:bg-emerald-600 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-emerald-500/20'
-                }, 'Start Practice Now'),
+                }, 'Start & Log Practice'),
                 React.createElement('button', {
                   type: 'button',
                   onClick: () => setSelectedTraining(null),
@@ -1876,13 +1933,8 @@
         darkMode: false,
       });
 
-      // Weight tracking records matching Image 1
-      const [weightLogs, setWeightLogs] = useState([
-        { date: 'Today', weight: '52.7 kg', change: '+01 kg', time: '7:02' },
-        { date: 'Nov 13, 2021', weight: '52.6 kg', change: '-0.3 kg', time: '8:46' },
-        { date: 'Nov 14, 2021', weight: '52.7 kg', change: '+0.2 kg', time: '9:32' },
-        { date: 'Nov 15, 2021', weight: '52.7 kg', change: '+0.2 kg', time: '6:50' },
-      ]);
+      // Weight tracking records (loaded dynamically per student from D1)
+      const [weightLogs, setWeightLogs] = useState([]);
       const [showWeightModal, setShowWeightModal] = useState(false);
       const [newWeight, setNewWeight] = useState('');
 
@@ -1892,6 +1944,7 @@
 
       // Workout filter matching Image 1 (History | Last | Favorites)
       const [workoutTab, setWorkoutTab] = useState('History');
+      const [lessonProgressList, setLessonProgressList] = useState([]);
 
       // Edit Profile Modal State
       const [showEditModal, setShowEditModal] = useState(false);
@@ -1918,17 +1971,32 @@
             max_heart_rate: user.max_heart_rate || 'Not specified',
             avatar_url: user.avatar_url || ''
           });
-          if (user.weight_logs && Array.isArray(user.weight_logs) && user.weight_logs.length > 0) {
+          if (user.weight_logs && Array.isArray(user.weight_logs)) {
             setWeightLogs(user.weight_logs);
           }
           if (user.preferences && typeof user.preferences === 'object') {
             setToggles(t => ({ ...t, ...user.preferences }));
+            if (user.preferences.newsletter_subscribed) {
+              setNewsletterSubscribed(true);
+            }
           }
           if (user.email) {
             setNewsletterEmail(user.email);
           }
         }
       }, [user]);
+
+      useEffect(() => {
+        apiFetch('/api/student/progress')
+          .then(d => {
+            if (d && Array.isArray(d.lessons)) {
+              setLessonProgressList(d.lessons);
+            } else if (d && Array.isArray(d.progress)) {
+              setLessonProgressList(d.progress);
+            }
+          })
+          .catch(() => {});
+      }, []);
 
       const openEditModal = () => {
         setFormProfile({
@@ -2053,10 +2121,32 @@
         } catch {}
       };
 
-      const handleNewsletterSubmit = (e) => {
+      const handleNewsletterSubmit = async (e) => {
         e.preventDefault();
         if (!newsletterEmail.trim()) return;
         setNewsletterSubscribed(true);
+        try {
+          await apiFetch('/api/student/auth?action=update-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              preferences: {
+                newsletter_subscribed: true,
+                newsletter_email: newsletterEmail.trim()
+              }
+            })
+          });
+          if (user && setUser) {
+            setUser({
+              ...user,
+              preferences: {
+                ...(user.preferences || {}),
+                newsletter_subscribed: true,
+                newsletter_email: newsletterEmail.trim()
+              }
+            });
+          }
+        } catch {}
         setNotice('Thank you! You are now subscribed to our newsletter.');
         setTimeout(() => setNotice(''), 4000);
       };
@@ -2066,41 +2156,37 @@
         setTimeout(() => setNotice(''), 4500);
       };
 
-      // Workouts data matching Image 1
-      const workoutGroups = [
-        {
-          date: 'Sep 08, 2023',
-          meta: '2 Workout, 120 minutes',
-          items: [
-            { id: 'w1', title: 'Full Body Yoga', time: '08:30 • 09:15', image: '/images/class_vinyasa.jpg', completed: true },
-            { id: 'w2', title: 'Functional Training', time: '08:30 • 09:15', image: '/images/benefits_prayer_pose.jpg', completed: true },
-          ]
-        },
-        {
-          date: 'Sep 04, 2023',
-          meta: '2 Workout, 60 minutes',
-          items: [
-            { id: 'w3', title: 'Interval Cardio Blast', time: '08:30 • 09:15', image: '/images/class_power.jpg', completed: true },
-            { id: 'w4', title: 'Pilates Reformer', time: '08:30 • 09:15', image: '/images/gallery/bhuvan_gallery_05.jpg', completed: true },
-          ]
-        },
-        {
-          date: 'Sep 02, 2023',
-          meta: '2 Workout, 60 minutes',
-          items: [
-            { id: 'w5', title: 'CrossFit Workout', time: '08:30 • 09:15', image: '/images/class_beginner.jpg', completed: true },
-            { id: 'w6', title: 'Functional Core', time: '08:30 • 09:15', image: '/images/benefits_wheel_pose.jpg', completed: true },
-          ]
-        },
-        {
-          date: 'Sep 01, 2023',
-          meta: '2 Workout, 50 minutes',
-          items: [
-            { id: 'w7', title: 'Interval Cardio Blast', time: '08:30 • 09:15', image: '/images/gallery/bhuvan_gallery_08.jpg', completed: true },
-            { id: 'w8', title: 'Pilates Reformer', time: '08:30 • 09:15', image: '/images/gallery/bhuvan_gallery_12.jpg', completed: true },
-          ]
-        }
-      ];
+      // Build dynamic workout groups from D1 lesson_progress + logged trainings + favorites
+      const workoutHistory = Array.isArray(user?.preferences?.workout_history) ? user.preferences.workout_history : [];
+      const userFavorites = Array.isArray(user?.preferences?.favorites) ? user.preferences.favorites : [];
+
+      const lessonItems = (lessonProgressList || []).map(lp => ({
+        id: lp.lesson_id || lp.id,
+        title: lp.lesson_title || lp.title || 'Yoga Practice Lesson',
+        date: lp.last_watched_at ? new Date(lp.last_watched_at).toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' }) : 'Recent',
+        time: `${Math.round(lp.watch_percent || 0)}% watched`,
+        image: '/images/class_vinyasa.jpg',
+        completed: Boolean(lp.is_completed)
+      }));
+
+      const allRecordedWorkouts = [...workoutHistory, ...lessonItems];
+
+      const filteredWorkoutItems = workoutTab === 'Favorites'
+        ? allRecordedWorkouts.filter(w => userFavorites.includes(w.id))
+        : (workoutTab === 'Last' ? allRecordedWorkouts.slice(0, 3) : allRecordedWorkouts);
+
+      // Group by date
+      const groupedMap = new Map();
+      for (const item of filteredWorkoutItems) {
+        const dKey = item.date || 'Recent';
+        if (!groupedMap.has(dKey)) groupedMap.set(dKey, []);
+        groupedMap.get(dKey).push(item);
+      }
+      const workoutGroups = Array.from(groupedMap.entries()).map(([date, items]) => ({
+        date,
+        meta: `${items.length} Workout${items.length > 1 ? 's' : ''}`,
+        items
+      }));
 
       return React.createElement(AppShell, null,
         React.createElement('div', { className: 'fade-in space-y-6 max-w-7xl mx-auto' },
@@ -2396,22 +2482,24 @@
                 ),
 
                 React.createElement('div', { className: 'divide-y divide-gray-50' },
-                  weightLogs.map((log, idx) =>
-                    React.createElement('div', { key: idx, className: 'py-2.5 flex items-center justify-between text-xs' },
-                      React.createElement('div', null,
-                        React.createElement('p', { className: 'text-gray-400 text-[11px]' }, log.date),
-                        React.createElement('p', { className: 'font-bold text-gray-800 mt-0.5' }, log.weight)
-                      ),
-                      React.createElement('div', { className: 'text-right' },
-                        React.createElement('p', { className: 'text-gray-400 text-[10px]' }, log.time),
-                        React.createElement('p', {
-                          className: `font-semibold text-[11px] mt-0.5 ${
-                            log.change.startsWith('+') ? 'text-gray-500' : 'text-emerald-600'
-                          }`
-                        }, `${log.change} ℹ️`)
+                  weightLogs.length > 0
+                    ? weightLogs.map((log, idx) =>
+                        React.createElement('div', { key: idx, className: 'py-2.5 flex items-center justify-between text-xs' },
+                          React.createElement('div', null,
+                            React.createElement('p', { className: 'text-gray-400 text-[11px]' }, log.date),
+                            React.createElement('p', { className: 'font-bold text-gray-800 mt-0.5' }, log.weight)
+                          ),
+                          React.createElement('div', { className: 'text-right' },
+                            React.createElement('p', { className: 'text-gray-400 text-[10px]' }, log.time),
+                            React.createElement('p', {
+                              className: `font-semibold text-[11px] mt-0.5 ${
+                                log.change.startsWith('+') ? 'text-gray-500' : 'text-emerald-600'
+                              }`
+                            }, `${log.change} ℹ️`)
+                          )
+                        )
                       )
-                    )
-                  )
+                    : React.createElement('p', { className: 'text-xs text-gray-400 py-4 text-center' }, 'No weight entries yet. Click Add to log today\'s weight.')
                 )
               ),
 
@@ -2468,40 +2556,49 @@
 
                 // Date Groups List
                 React.createElement('div', { className: 'space-y-6 pt-1' },
-                  workoutGroups.map((group, gIdx) =>
-                    React.createElement('div', { key: gIdx, className: 'space-y-2.5' },
-                      // Date Group Header
-                      React.createElement('div', { className: 'flex items-center justify-between text-xs text-gray-400 font-medium px-1' },
-                        React.createElement('span', null, group.date),
-                        React.createElement('span', null, group.meta)
-                      ),
+                  workoutGroups.length > 0
+                    ? workoutGroups.map((group, gIdx) =>
+                        React.createElement('div', { key: gIdx, className: 'space-y-2.5' },
+                          // Date Group Header
+                          React.createElement('div', { className: 'flex items-center justify-between text-xs text-gray-400 font-medium px-1' },
+                            React.createElement('span', null, group.date),
+                            React.createElement('span', null, group.meta)
+                          ),
 
-                      // Workout items in group
-                      React.createElement('div', { className: 'space-y-2' },
-                        group.items.map(item =>
-                          React.createElement('div', {
-                            key: item.id,
-                            onClick: () => navigate('#/trainings'),
-                            className: 'flex items-center justify-between p-3 rounded-2xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all cursor-pointer group'
-                          },
-                            React.createElement('div', { className: 'flex items-center gap-3.5' },
-                              React.createElement('div', { className: 'w-12 h-12 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0' },
-                                React.createElement('img', { src: item.image, alt: item.title, className: 'w-full h-full object-cover group-hover:scale-105 transition-transform' })
-                              ),
-                              React.createElement('div', null,
-                                React.createElement('h5', { className: 'text-xs font-bold text-gray-800 group-hover:text-brand-green transition-colors' }, item.title),
-                                React.createElement('p', { className: 'text-[11px] text-gray-400 mt-0.5' }, item.time)
+                          // Workout items in group
+                          React.createElement('div', { className: 'space-y-2' },
+                            group.items.map(item =>
+                              React.createElement('div', {
+                                key: item.id,
+                                onClick: () => navigate('#/trainings'),
+                                className: 'flex items-center justify-between p-3 rounded-2xl border border-gray-100 hover:border-gray-200 hover:bg-gray-50/50 transition-all cursor-pointer group'
+                              },
+                                React.createElement('div', { className: 'flex items-center gap-3.5' },
+                                  React.createElement('div', { className: 'w-12 h-12 rounded-xl overflow-hidden bg-gray-100 flex-shrink-0' },
+                                    React.createElement('img', { src: item.image, alt: item.title, className: 'w-full h-full object-cover group-hover:scale-105 transition-transform' })
+                                  ),
+                                  React.createElement('div', null,
+                                    React.createElement('h5', { className: 'text-xs font-bold text-gray-800 group-hover:text-brand-green transition-colors' }, item.title),
+                                    React.createElement('p', { className: 'text-[11px] text-gray-400 mt-0.5' }, item.time)
+                                  )
+                                ),
+                                // Green circular checkmark badge matching Image 1
+                                React.createElement('div', { className: `w-6 h-6 rounded-full flex items-center justify-center text-white shadow-sm flex-shrink-0 ${item.completed ? 'bg-[#10B981]' : 'bg-gray-300'}` },
+                                  React.createElement(Icon, { name: 'check', size: 13, className: 'stroke-[2.5]' })
+                                )
                               )
-                            ),
-                            // Green circular checkmark badge matching Image 1
-                            React.createElement('div', { className: 'w-6 h-6 rounded-full bg-[#10B981] flex items-center justify-center text-white shadow-sm flex-shrink-0' },
-                              React.createElement(Icon, { name: 'check', size: 13, className: 'stroke-[2.5]' })
                             )
                           )
                         )
                       )
-                    )
-                  )
+                    : React.createElement('div', { className: 'text-center py-8 space-y-2' },
+                        React.createElement('p', { className: 'text-xs text-gray-400' }, workoutTab === 'Favorites' ? 'No favorite workouts recorded yet.' : 'No workouts logged yet.'),
+                        React.createElement('button', {
+                          type: 'button',
+                          onClick: () => navigate('#/trainings'),
+                          className: 'px-4 py-2 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors'
+                        }, 'Browse Trainings →')
+                      )
                 ),
 
                 // Bottom View All link

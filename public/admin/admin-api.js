@@ -66,12 +66,24 @@ export const AdminAPI = {
     if (remote && remote.success && Array.isArray(remote.students)) {
       const formatted = remote.students.map(s => ({
         id: s.id,
+        lmsUserId: s.lmsUserId || null,
         name: s.fullName || s.name,
         email: s.email,
         whatsapp: s.whatsapp,
         age: s.age || 28,
         weight: s.weight || 60,
+        weightDisplay: s.weightDisplay || (s.weight ? `${s.weight} kg` : "—"),
         gender: s.gender || "All Levels",
+        dob: s.dob || "Not specified",
+        height: s.height || "Not specified",
+        maxHeartRate: s.maxHeartRate || "Not specified",
+        weightLogs: Array.isArray(s.weightLogs) ? s.weightLogs : [],
+        preferences: s.preferences || null,
+        avatar: s.avatarUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(s.fullName || s.name || 'S')}&background=10b981&color=fff`,
+        completedLessons: s.completedLessons || 0,
+        enrolledCourses: Array.isArray(s.enrolledCourses) ? s.enrolledCourses : [],
+        lastLmsActivity: s.lastLmsActivity || null,
+        source: s.source || "registration",
         city: s.city || "India",
         planId: s.planId || "3-month",
         planName: s.planName || "3 MONTHS (50% OFF)",
@@ -137,7 +149,12 @@ export const AdminAPI = {
       ...(updates.planName ? { planName: updates.planName } : {}),
       ...(updates.amount ? { amount: String(updates.amount) } : {}),
       ...(updates.meetAdded !== undefined ? { googleMeetAdded: Boolean(updates.meetAdded) } : {}),
-      ...(updates.googleMeetAdded !== undefined ? { googleMeetAdded: Boolean(updates.googleMeetAdded) } : {})
+      ...(updates.googleMeetAdded !== undefined ? { googleMeetAdded: Boolean(updates.googleMeetAdded) } : {}),
+      ...(updates.gender ? { gender: updates.gender } : {}),
+      ...(updates.weight ? { weight: updates.weight } : {}),
+      ...(updates.dob ? { dob: updates.dob } : {}),
+      ...(updates.height ? { height: updates.height } : {}),
+      ...(updates.maxHeartRate ? { maxHeartRate: updates.maxHeartRate } : {})
     };
     await safeFetch('/students', {
       method: 'PUT',
