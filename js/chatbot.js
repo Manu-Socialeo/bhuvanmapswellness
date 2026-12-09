@@ -1,80 +1,4 @@
-/**
- * Bhuvan Maps Wellness - Floating Yogic AI Assistant Chatbot
- * Authentic Mysore Classical Yoga Guide & Virtual Concierge
- * 
- * Features:
- * - Floating circular toggle button with Bhuvan's avatar, pulse badge & tooltip
- * - Authentic Mysore Sage (#6CA382) & Deep Forest (#162E21) aesthetic matching homepage
- * - Dual-layer intelligence: Cloudflare Edge / Groq API with robust client-side knowledge fallback
- * - Comprehensive knowledge base (Founder, timings, plans, YouPI-PG, LMS vault, research articles)
- * - 1-click interactive action buttons (Enroll Now, WhatsApp, View Plans, LMS Vault)
- * - Responsive mobile-friendly bottom-sheet / modal
- * - Harmonious soft yogic chime & persistence
- */
-
-(function () {
-  'use strict';
-
-  // Prevent multiple initializations
-  if (window.__BHUVAN_CHATBOT_INITIALIZED__) return;
-  window.__BHUVAN_CHATBOT_INITIALIZED__ = true;
-
-  // ---------------------------------------------------------------------------
-  // 1. CONFIGURATION & STATE
-  // ---------------------------------------------------------------------------
-  function resolveAsset(relPath) {
-    const cleanRel = relPath.replace(/^\//, '');
-    if (window.location.protocol === 'file:') {
-      if (window.location.pathname.includes('/blogs/') || 
-          window.location.pathname.includes('/gallery/') || 
-          window.location.pathname.includes('/terms/') || 
-          window.location.pathname.includes('/privacy/')) {
-        return '../' + cleanRel;
-      }
-      return cleanRel;
-    }
-    return '/' + cleanRel;
-  }
-
-  const CONFIG = {
-    instructorName: "Bhuvan H L",
-    credentials: "Certified 500-hr YTTC (Yoga with Srinatha Mysuru) • 2 Plus Years Athletic Conditioning",
-    studio: "Bhuvan Maps Wellness • Mysore Classical Yoga Tradition",
-    timing: "Monday to Friday • 5:45 AM - 6:45 AM IST (Live on Google Meet)",
-    whatsappNumber: "916364215251",
-    whatsappDisplay: "+91 63642 15251",
-    email: "bhuvanyoga@bhuvanmapswellness.com",
-    upiVpa: "bhuvanhl2000-2@okhdfcbank",
-    bankName: "Canara Bank",
-    bankAccount: "17162010035300",
-    bankIfsc: "CNRB0011716",
-    bankHolder: "BHUVAN H L",
-    plans: {
-      "1-month": { name: "1-Month Live Google Meet", price: "₹2,000", original: "₹4,000", discount: "50% OFF" },
-      "3-month": { name: "3-Month Transformation", price: "₹5,000", monthly: "₹1,667/mo", original: "₹12,000", discount: "60% OFF" },
-      "6-month": { name: "6-Month Mastery VIP", price: "₹8,000", monthly: "₹1,333/mo", original: "₹24,000", discount: "67% OFF" }
-    },
-    apiEndpoint: "/api/ai/chat",
-    avatarUrl: resolveAsset("images/about_bhuvan_studio.jpg"),
-    fallbackAvatarUrl: resolveAsset("images/logo_badge.png")
-  };
-
-  const STATE = {
-    isOpen: false,
-    soundEnabled: true,
-    isTyping: false,
-    history: []
-  };
-
-  // ---------------------------------------------------------------------------
-  // 2. STYLES (SCOPED CSS INJECTION)
-  // ---------------------------------------------------------------------------
-  function injectStyles() {
-    if (document.getElementById('bhuvan-chatbot-styles')) return;
-
-    const style = document.createElement('style');
-    style.id = 'bhuvan-chatbot-styles';
-    style.textContent = `
+(function(){"use strict";if(window.__BHUVAN_CHATBOT_INITIALIZED__)return;window.__BHUVAN_CHATBOT_INITIALIZED__=!0;function h(e){const t=e.replace(/^\//,"");return window.location.protocol==="file:"?window.location.pathname.includes("/blogs/")||window.location.pathname.includes("/gallery/")||window.location.pathname.includes("/terms/")||window.location.pathname.includes("/privacy/")?"../"+t:t:"/"+t}const l={instructorName:"Bhuvan H L",credentials:"Certified 500-hr YTTC (Yoga with Srinatha Mysuru) \u2022 2 Plus Years Athletic Conditioning",studio:"Bhuvan Maps Wellness \u2022 Mysore Classical Yoga Tradition",timing:"Monday to Friday \u2022 5:45 AM - 6:45 AM IST (Live on Google Meet)",whatsappNumber:"916364215251",whatsappDisplay:"+91 63642 15251",email:"bhuvanyoga@bhuvanmapswellness.com",upiVpa:"bhuvanhl2000-2@okhdfcbank",bankName:"Canara Bank",bankAccount:"17162010035300",bankIfsc:"CNRB0011716",bankHolder:"BHUVAN H L",plans:{"1-month":{name:"1-Month Live Google Meet",price:"\u20B92,000",original:"\u20B94,000",discount:"50% OFF"},"3-month":{name:"3-Month Transformation",price:"\u20B95,000",monthly:"\u20B91,667/mo",original:"\u20B912,000",discount:"60% OFF"},"6-month":{name:"6-Month Mastery VIP",price:"\u20B98,000",monthly:"\u20B91,333/mo",original:"\u20B924,000",discount:"67% OFF"}},apiEndpoint:"/api/ai/chat",avatarUrl:h("images/about_bhuvan_studio.jpg"),fallbackAvatarUrl:h("images/logo_badge.png")},s={isOpen:!1,soundEnabled:!0,isTyping:!1,history:[]};function k(){if(document.getElementById("bhuvan-chatbot-styles"))return;const e=document.createElement("style");e.id="bhuvan-chatbot-styles",e.textContent=`
       :root {
         --bm-forest: #162E21;
         --bm-forest-deep: #0D1C14;
@@ -765,424 +689,135 @@
         letter-spacing: 0.2px;
         border-top: 1px solid rgba(0, 0, 0, 0.03);
       }
-    `;
+    `,document.head.appendChild(e)}function M(){if(s.soundEnabled)try{const e=window.AudioContext||window.webkitAudioContext;if(!e)return;const t=new e;t.state==="suspended"&&t.resume();const n=t.currentTime,a=t.createOscillator(),o=t.createOscillator(),r=t.createGain();a.type="sine",a.frequency.setValueAtTime(528,n),o.type="sine",o.frequency.setValueAtTime(1056,n),r.gain.setValueAtTime(.001,n),r.gain.exponentialRampToValueAtTime(.08,n+.03),r.gain.exponentialRampToValueAtTime(1e-4,n+.8),a.connect(r),o.connect(r),r.connect(t.destination),a.start(n),o.start(n),a.stop(n+.85),o.stop(n+.85)}catch{}}const F=[{id:"class_timings",triggers:["timing","timings","time","schedule","when are classes","what time","morning batch","5:45","hours","daily"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Live Class Schedule & Timings:**
 
-    document.head.appendChild(style);
-  }
+\u2022 **Days:** Monday to Friday (5 days a week, 20+ live classes per month)
+\u2022 **Timing:** **5:45 AM \u2013 6:45 AM IST** (Indian Standard Time)
+\u2022 **Platform:** Google Meet Live Interactive Video
 
-  // ---------------------------------------------------------------------------
-  // 3. SOUND SYNTHESIZER (PEACEFUL YOGIC BOWL FREQUENCY)
-  // ---------------------------------------------------------------------------
-  function playPeacefulChime() {
-    if (!STATE.soundEnabled) return;
-    try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      const ctx = new AudioContext();
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
+**Daily 60-Minute Class Breakdown:**
+1. *05:45 \u2013 05:55 AM:* Sukshma Vyayama (joint loosening & breath awakening)
+2. *05:55 \u2013 06:15 AM:* Classical Mysore Surya Namaskar & dynamic Vinyasa flows
+3. *06:15 \u2013 06:30 AM:* Hatha Asana holds, posture alignment & spine decompression
+4. *06:30 \u2013 06:40 AM:* Pranayama (Anulom Vilom, Kapalabhati, Bhramari)
+5. *06:40 \u2013 06:45 AM:* Restorative Yoga Nidra & Shavasana sound healing
 
-      // Harmonic singing bowl frequencies: 528 Hz (love/healing) & 1056 Hz overtone
-      const now = ctx.currentTime;
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
+Every student is observed live by **Bhuvan H L** with real-time verbal alignment feedback.`,actions:[{label:"\u{1F9D8} Join 2026 Morning Batch (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Confirm Timings on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji, I would like to join the 5:45 AM Google Meet morning batch."}]})},{id:"pricing_2000_plan",triggers:["2000","2,000","1 month","one month","monthly plan","starter plan","tell me about the \u20B92,000 plan","tell me about 2000"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 1-Month Live Google Meet Membership:**
 
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(528, now); // Love frequency / DNA restoration
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(1056, now); // Overtone
+\u2022 **Special 2026 Offer:** **\u20B92,000/- only** *(50% discount from original \u20B94,000)*
+\u2022 **Duration:** 30 Days (20 Interactive Live Classes, Mon-Fri)
+\u2022 **What's Included:**
+  - Daily 5:45 AM \u2013 6:45 AM IST live classes on Google Meet
+  - Real-time posture adjustments and alignment guidance directly from Bhuvan H L
+  - Dedicated WhatsApp community support group
+  - Breathing techniques (Pranayama) & guided deep relaxation
+  - Zero transaction fee payment via **YouPI-PG** direct settlement
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+*Pro-tip:* If you want full 24/7 access to the **LMS Video Vault** recordings, our **3-Month Transformation (\u20B95,000)** is the most popular choice!`,actions:[{label:"\u2728 Enroll in 1-Month Plan (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F31F} Upgrade to 3-Month (\u20B95,000)",type:"register",plan:"3-month"},{label:"\u{1F4B3} View Payment & UPI Details",type:"trigger_query",query:"Payment & UPI details"}]})},{id:"all_pricing_plans",triggers:["pricing","price","fees","cost","plans","subscription","how much","membership","package","rate","discount","offer"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 2026 New Year Membership Plans (50% Off Active):**
 
-      osc1.connect(gain);
-      osc2.connect(gain);
-      gain.connect(ctx.destination);
+**1. 1-Month Live Google Meet:** **\u20B92,000/-** *(was \u20B94,000)*
+  \u2022 20 Live interactive morning classes with real-time posture corrections
+  \u2022 Daily 5:45 AM \u2013 6:45 AM IST + student WhatsApp group
 
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + 0.85);
-      osc2.stop(now + 0.85);
-    } catch (e) {
-      // Audio autoplay policy or device restriction
-    }
-  }
+**2. 3-Month Transformation (Most Popular):** **\u20B95,000/-** *(\u20B91,667/mo, saves 60%)*
+  \u2022 60+ Live interactive morning sessions
+  \u2022 **Full 24/7 LMS Video Vault access** (stream recorded classes anytime)
+  \u2022 Yogic diet & lifestyle consultation + habit tracker
 
-  // ---------------------------------------------------------------------------
-  // 4. KNOWLEDGE BASE & INTENT ENGINE (CLIENT-SIDE BRAIN)
-  // ---------------------------------------------------------------------------
-  const KNOWLEDGE_RESPONSES = [
-    {
-      id: "class_timings",
-      triggers: ["timing", "timings", "time", "schedule", "when are classes", "what time", "morning batch", "5:45", "hours", "daily"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ Live Class Schedule & Timings:**\n\n` +
-          `• **Days:** Monday to Friday (5 days a week, 20+ live classes per month)\n` +
-          `• **Timing:** **5:45 AM – 6:45 AM IST** (Indian Standard Time)\n` +
-          `• **Platform:** Google Meet Live Interactive Video\n\n` +
-          `**Daily 60-Minute Class Breakdown:**\n` +
-          `1. *05:45 – 05:55 AM:* Sukshma Vyayama (joint loosening & breath awakening)\n` +
-          `2. *05:55 – 06:15 AM:* Classical Mysore Surya Namaskar & dynamic Vinyasa flows\n` +
-          `3. *06:15 – 06:30 AM:* Hatha Asana holds, posture alignment & spine decompression\n` +
-          `4. *06:30 – 06:40 AM:* Pranayama (Anulom Vilom, Kapalabhati, Bhramari)\n` +
-          `5. *06:40 – 06:45 AM:* Restorative Yoga Nidra & Shavasana sound healing\n\n` +
-          `Every student is observed live by **Bhuvan H L** with real-time verbal alignment feedback.`,
-        actions: [
-          { label: "🧘 Join 2026 Morning Batch (₹2,000)", type: "register", plan: "1-month", primary: true },
-          { label: "💬 Confirm Timings on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji, I would like to join the 5:45 AM Google Meet morning batch." }
-        ]
-      })
-    },
-    {
-      id: "pricing_2000_plan",
-      triggers: ["2000", "2,000", "1 month", "one month", "monthly plan", "starter plan", "tell me about the ₹2,000 plan", "tell me about 2000"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ 1-Month Live Google Meet Membership:**\n\n` +
-          `• **Special 2026 Offer:** **₹2,000/- only** *(50% discount from original ₹4,000)*\n` +
-          `• **Duration:** 30 Days (20 Interactive Live Classes, Mon-Fri)\n` +
-          `• **What's Included:**\n` +
-          `  - Daily 5:45 AM – 6:45 AM IST live classes on Google Meet\n` +
-          `  - Real-time posture adjustments and alignment guidance directly from Bhuvan H L\n` +
-          `  - Dedicated WhatsApp community support group\n` +
-          `  - Breathing techniques (Pranayama) & guided deep relaxation\n` +
-          `  - Zero transaction fee payment via **YouPI-PG** direct settlement\n\n` +
-          `*Pro-tip:* If you want full 24/7 access to the **LMS Video Vault** recordings, our **3-Month Transformation (₹5,000)** is the most popular choice!`,
-        actions: [
-          { label: "✨ Enroll in 1-Month Plan (₹2,000)", type: "register", plan: "1-month", primary: true },
-          { label: "🌟 Upgrade to 3-Month (₹5,000)", type: "register", plan: "3-month" },
-          { label: "💳 View Payment & UPI Details", type: "trigger_query", query: "Payment & UPI details" }
-        ]
-      })
-    },
-    {
-      id: "all_pricing_plans",
-      triggers: ["pricing", "price", "fees", "cost", "plans", "subscription", "how much", "membership", "package", "rate", "discount", "offer"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ 2026 New Year Membership Plans (50% Off Active):**\n\n` +
-          `**1. 1-Month Live Google Meet:** **₹2,000/-** *(was ₹4,000)*\n` +
-          `  • 20 Live interactive morning classes with real-time posture corrections\n` +
-          `  • Daily 5:45 AM – 6:45 AM IST + student WhatsApp group\n\n` +
-          `**2. 3-Month Transformation (Most Popular):** **₹5,000/-** *(₹1,667/mo, saves 60%)*\n` +
-          `  • 60+ Live interactive morning sessions\n` +
-          `  • **Full 24/7 LMS Video Vault access** (stream recorded classes anytime)\n` +
-          `  • Yogic diet & lifestyle consultation + habit tracker\n\n` +
-          `**3. 6-Month Mastery VIP:** **₹8,000/-** *(just ₹1,333/mo, VIP Tier)*\n` +
-          `  • Complete 6-month live batch access + 24/7 LMS Vault\n` +
-          `  • Monthly 1-on-1 personal posture review directly with Bhuvan H L\n\n` +
-          `*We also offer Alternative Days and Custom 1-on-1 Personal Transformation plans.*`,
-        actions: [
-          { label: "🌟 Join 3-Month Transformation (₹5,000)", type: "register", plan: "3-month", primary: true },
-          { label: "🧘 Join 1-Month Starter (₹2,000)", type: "register", plan: "1-month" },
-          { label: "👑 Choose 6-Month Mastery (₹8,000)", type: "register", plan: "6-month" },
-          { label: "💬 Inquire on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji! I would like to choose a membership plan." }
-        ]
-      })
-    },
-    {
-      id: "google_meet_works",
-      triggers: ["google meet", "how does google meet", "how it works", "interactive", "online class", "camera", "live session", "two way", "how classes work"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ How Our Live Google Meet Classes Work:**\n\n` +
-          `Unlike pre-recorded videos or passive webinars, Bhuvan Maps Wellness provides a **truly live, interactive studio experience**:\n\n` +
-          `1. **Private Access Link:** You receive a secure Google Meet link before class.\n` +
-          `2. **Two-Way Video:** Students position their phones, laptops, or tablets showing their yoga mat.\n` +
-          `3. **Dual-Screen Live Observation:** Bhuvan H L observes every participant on dual high-resolution studio monitors.\n` +
-          `4. **Real-Time Corrections:** Bhuvan calls you by name with specific verbal adjustments (*"Keep your elbows tucked in", "Ground your heels in Downward Dog", "Soften your shoulders"*).\n` +
-          `5. **Warm Community:** Q&A at the end of class to ask questions about your body, joint comfort, or breathwork.\n\n` +
-          `You get the discipline and accountability of an authentic Mysore shala from the comfort of your home!`,
-        actions: [
-          { label: "🚀 Join Morning Batch on Google Meet", type: "register", plan: "1-month", primary: true },
-          { label: "💬 Ask Bhuvan a Setup Question", type: "whatsapp", text: "Hari Om Bhuvan Ji! How should I set up my phone/mat for the Google Meet class?" }
-        ]
-      })
-    },
-    {
-      id: "beginners_suitability",
-      triggers: ["beginner", "beginners", "stiff", "flexible", "flexibility", "can beginners join", "never done yoga", "age", "old", "starter", "first time"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ Absolutely, beginners are warmly welcome!**\n\n` +
-          `You do **not** need to be flexible to start yoga — yoga is the science of *becoming* supple, calm, and aligned.\n\n` +
-          `• **Gentle Progressions:** Bhuvan H L provides step-by-step modifications for every single asana.\n` +
-          `• **Props & Variations:** We guide you on using simple home props (yoga blocks, a strap, or folded blankets) to protect your joints.\n` +
-          `• **Zero Ego, Zero Judgment:** You practice at your body's natural threshold without strain.\n` +
-          `• **All Age Groups:** Our practitioners range from young working professionals to practitioners in their 50s and 60s overcoming stiffness and back pain.\n\n` +
-          `Start with an open heart, and within 14 days you will feel a dramatic increase in energy, mobility, and peaceful sleep!`,
-        actions: [
-          { label: "🌿 Start as a Beginner (₹2,000)", type: "register", plan: "1-month", primary: true },
-          { label: "💬 Message Bhuvan on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji, I am a complete beginner and would like to start yoga." }
-        ]
-      })
-    },
-    {
-      id: "bhuvan_founder_profile",
-      triggers: ["bhuvan", "instructor", "founder", "teacher", "srinatha", "who is bhuvan", "qualification", "experience", "credentials", "bio", "about"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ Meet Your Instructor — Bhuvan H L:**\n\n` +
-          `• **Certification:** **500-hour YTTC** (Yoga Teacher Training Certification) from the world-renowned *Yoga with Srinatha Mysuru*.\n` +
-          `• **Experience:** **2 plus years** of dedicated professional experience in sports fitness, athletic conditioning, and yogic science.\n` +
-          `• **Lineage:** Rooted in the pure classical Mysore yoga tradition of Mysuru, Karnataka, India (the global birthplace of Ashtanga).\n` +
-          `• **Specialization:** Hatha yoga, dynamic Vinyasa sequencing, Pranayama breath mastery, guided Yoga Nidra, and therapeutic posture correction.\n` +
-          `• **Philosophy:** Yoga is not just physical gymnastics — it is a conscious journey to decompress the spine, balance hormones, and silence the restless mind.\n\n` +
-          `Bhuvan personally leads every live class and reviews your posture progression.`,
-        actions: [
-          { label: "🧘 Practice with Bhuvan (Enroll Now)", type: "register", plan: "3-month", primary: true },
-          { label: "💬 Connect with Bhuvan Directly", type: "whatsapp", text: "Hari Om Bhuvan Ji, I would love to connect and learn more about your teachings." }
-        ]
-      })
-    },
-    {
-      id: "payment_youpi",
-      triggers: ["payment", "pay", "upi", "youpi", "gpay", "google pay", "phonepe", "paytm", "bank", "account", "ifsc", "transfer", "canara", "qr"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ YouPI-PG Zero-Fee Direct Payment Gateway:**\n\n` +
-          `We support seamless, 100% zero transaction fee direct UPI & Bank settlements:\n\n` +
-          `**Direct UPI Transfer (GPay, PhonePe, Paytm, BHIM):**\n` +
-          `• **Primary UPI VPA:** \`bhuvanhl2000-2@okhdfcbank\`\n` +
-          `• **Payee Name:** BHUVAN H L\n\n` +
-          `**Direct Bank Transfer (NEFT / IMPS / RTGS):**\n` +
-          `• **Bank:** Canara Bank\n` +
-          `• **Account Name:** BHUVAN H L\n` +
-          `• **Account No:** \`17162010035300\`\n` +
-          `• **IFSC Code:** \`CNRB0011716\`\n\n` +
-          `*After payment, your Google Meet batch link is sent instantly via WhatsApp & Email.*`,
-        actions: [
-          { label: "🚀 Proceed to Register & Pay", type: "register", plan: "3-month", primary: true },
-          { label: "💬 Send Payment Proof on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji! I have made the payment. Sharing my screenshot here." }
-        ]
-      })
-    },
-    {
-      id: "lms_vault",
-      triggers: ["lms", "video vault", "recordings", "vault", "missed class", "recorded", "24/7", "videos", "library"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ 24/7 LMS Video Vault:**\n\n` +
-          `Our exclusive LMS Video Vault is included with the **3-Month (₹5,000)** and **6-Month (₹8,000)** memberships:\n\n` +
-          `• **24/7 On-Demand Streaming:** High-definition recordings of daily morning sessions so you never fall behind if you travel or have an early meeting.\n` +
-          `• **Specialized Modules:**\n` +
-          `  - Morning Sun Salutations & Mysore Breath Awakening\n` +
-          `  - Deep Hatha Hip Opening & Posture Alignment\n` +
-          `  - Pranayama Masterclass (Anulom Vilom, Bhastrika, Sheetali)\n` +
-          `  - Nervous System Reset & Yoga Nidra\n` +
-          `• **Protected Streaming:** Anti-download encrypted stream with zero ads and clear step-by-step guidance.`,
-        actions: [
-          { label: "🌟 Get Full LMS Vault Access (₹5,000)", type: "register", plan: "3-month", primary: true },
-          { label: "🎥 Explore LMS Section on Page", type: "scroll", target: "#lms" }
-        ]
-      })
-    },
-    {
-      id: "research_gallery",
-      triggers: ["research", "article", "articles", "journal", "gallery", "workshop", "studies", "evidence", "science", "benefits of yoga"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ Scientific Research & Mysore Workshop Gallery:**\n\n` +
-          `At Bhuvan Maps Wellness, classical yogic tradition meets modern scientific inquiry:\n\n` +
-          `• **20 Published Research Articles:** In-depth studies on autonomic nervous system regulation, spinal decompression, vagus nerve stimulation, and hormonal balance through Mysore yoga.\n` +
-          `• **Workshop Gallery:** Captures live posture alignment workshops, Mysore retreats, and personal transformation milestones.\n\n` +
-          `You can explore both sections directly on our website!`,
-        actions: [
-          { label: "📜 Read 20 Research Journal Articles", type: "link", url: "blogs/" },
-          { label: "🖼️ View Mysore Workshop Gallery", type: "link", url: "gallery/" }
-        ]
-      })
-    },
-    {
-      id: "whatsapp_contact",
-      triggers: ["whatsapp", "contact", "phone", "email", "support", "call", "talk to bhuvan", "chat on whatsapp", "reach out"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ Direct Personal Support with Bhuvan H L:**\n\n` +
-          `We believe in genuine personal connection. You can reach out directly anytime:\n\n` +
-          `• **WhatsApp:** [${CONFIG.whatsappDisplay}](https://wa.me/${CONFIG.whatsappNumber})\n` +
-          `• **Email:** [${CONFIG.email}](mailto:${CONFIG.email})\n` +
-          `• **Studio Base:** Mysuru, Karnataka, India\n` +
-          `• **Response Time:** Typically within 15–30 minutes during daytime hours.\n\n` +
-          `Click below to open a direct WhatsApp chat with Bhuvan right now!`,
-        actions: [
-          { label: "💬 Chat with Bhuvan on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji! I would like to speak with you regarding the yoga classes.", primary: true },
-          { label: "🧘 Browse Membership Plans", type: "scroll", target: "#pricing" }
-        ]
-      })
-    },
-    {
-      id: "health_benefits",
-      triggers: ["back pain", "sciatica", "sleep", "insomnia", "stress", "weight", "weight loss", "anxiety", "belly fat", "spine", "neck", "hair", "skin", "benefits"],
-      buildResponse: () => ({
-        text: `**Hari Om! 🕉️ Therapeutic & Healing Benefits of Our Mysore Practice:**\n\n` +
-          `Daily morning practice under Bhuvan's guidance targets root causes of modern physical and mental stress:\n\n` +
-          `• **Spine & Back Health:** Systematic lumbar decompression, thoracic opening, and core activation relieve sciatica and desk-job slouching.\n` +
-          `• **Deep Sleep & Insomnia Relief:** Classical Pranayama and Yoga Nidra activate the parasympathetic nervous system (Vagus nerve) to restore restorative REM cycles.\n` +
-          `• **Healthy Metabolism & Weight Loss:** Dynamic Surya Namaskars stimulate digestion (*Jatharagni*) and burn visceral fat without joint impact.\n` +
-          `• **Stress & Anxiety Relief:** Regulated breathing lowers cortisol, calming restless overthinking and mental fatigue.\n` +
-          `• **Circulation & Vitality:** Inversions and breath retention enrich skin complexion and support hair root oxygenation.`,
-        actions: [
-          { label: "🌟 Join 3-Month Transformation (₹5,000)", type: "register", plan: "3-month", primary: true },
-          { label: "💬 Discuss Your Health Goals with Bhuvan", type: "whatsapp", text: "Hari Om Bhuvan Ji, I have some health goals (back pain/stress/weight) I want to address through yoga." }
-        ]
-      })
-    }
-  ];
+**3. 6-Month Mastery VIP:** **\u20B98,000/-** *(just \u20B91,333/mo, VIP Tier)*
+  \u2022 Complete 6-month live batch access + 24/7 LMS Vault
+  \u2022 Monthly 1-on-1 personal posture review directly with Bhuvan H L
 
-  function getFallbackResponse(query) {
-    const clean = (query || "").toLowerCase().trim();
+*We also offer Alternative Days and Custom 1-on-1 Personal Transformation plans.*`,actions:[{label:"\u{1F31F} Join 3-Month Transformation (\u20B95,000)",type:"register",plan:"3-month",primary:!0},{label:"\u{1F9D8} Join 1-Month Starter (\u20B92,000)",type:"register",plan:"1-month"},{label:"\u{1F451} Choose 6-Month Mastery (\u20B98,000)",type:"register",plan:"6-month"},{label:"\u{1F4AC} Inquire on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji! I would like to choose a membership plan."}]})},{id:"google_meet_works",triggers:["google meet","how does google meet","how it works","interactive","online class","camera","live session","two way","how classes work"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F How Our Live Google Meet Classes Work:**
 
-    // 1. Direct exact or substring matches in knowledge base
-    for (const item of KNOWLEDGE_RESPONSES) {
-      for (const trig of item.triggers) {
-        if (clean.includes(trig)) {
-          return item.buildResponse();
-        }
-      }
-    }
+Unlike pre-recorded videos or passive webinars, Bhuvan Maps Wellness provides a **truly live, interactive studio experience**:
 
-    // 2. Default warm yogic welcome and guidance
-    return {
-      text: `**Hari Om! 🕉️ Namaste.**\n\n` +
-        `Thank you for reaching out to **Bhuvan Maps Wellness**.\n\n` +
-        `I can guide you on:\n` +
-        `• **Morning Batch:** 5:45 AM – 6:45 AM IST on Google Meet (Mon–Fri)\n` +
-        `• **Pricing:** 1-Month (₹2,000) & 3-Month Transformation (₹5,000)\n` +
-        `• **Instructor:** Bhuvan H L (500-hr YTTC Mysore, 8+ yrs experience)\n` +
-        `• **24/7 LMS Video Vault** & 20 Published Research Articles\n` +
-        `• **Direct Support:** WhatsApp at **+91 63642 15251**\n\n` +
-        `What would you like to know more about? You can choose a quick option below or type your question.`,
-      actions: [
-        { label: "⏰ Class Timings (5:45 AM)", type: "trigger_query", query: "What are the class timings?" },
-        { label: "💰 1-Month Plan (₹2,000)", type: "trigger_query", query: "Tell me about the ₹2,000 plan" },
-        { label: "💻 How Google Meet Works", type: "trigger_query", query: "How does Google Meet live class work?" },
-        { label: "💬 Talk to Bhuvan on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji! I have a question regarding Bhuvan Maps Wellness." }
-      ]
-    };
-  }
+1. **Private Access Link:** You receive a secure Google Meet link before class.
+2. **Two-Way Video:** Students position their phones, laptops, or tablets showing their yoga mat.
+3. **Dual-Screen Live Observation:** Bhuvan H L observes every participant on dual high-resolution studio monitors.
+4. **Real-Time Corrections:** Bhuvan calls you by name with specific verbal adjustments (*"Keep your elbows tucked in", "Ground your heels in Downward Dog", "Soften your shoulders"*).
+5. **Warm Community:** Q&A at the end of class to ask questions about your body, joint comfort, or breathwork.
 
-  // ---------------------------------------------------------------------------
-  // 5. BACKEND API CALL WITH TIMEOUT & CLIENT FALLBACK
-  // ---------------------------------------------------------------------------
-  async function queryAIBackend(question, history) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3800); // 3.8s timeout
+You get the discipline and accountability of an authentic Mysore shala from the comfort of your home!`,actions:[{label:"\u{1F680} Join Morning Batch on Google Meet",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Ask Bhuvan a Setup Question",type:"whatsapp",text:"Hari Om Bhuvan Ji! How should I set up my phone/mat for the Google Meet class?"}]})},{id:"beginners_suitability",triggers:["beginner","beginners","stiff","flexible","flexibility","can beginners join","never done yoga","age","old","starter","first time"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Absolutely, beginners are warmly welcome!**
 
-    try {
-      const res = await fetch(CONFIG.apiEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          question: question,
-          history: history.slice(-4).map(m => ({
-            role: m.sender === 'user' ? 'user' : 'assistant',
-            content: m.text
-          }))
-        })
-      });
+You do **not** need to be flexible to start yoga \u2014 yoga is the science of *becoming* supple, calm, and aligned.
 
-      clearTimeout(timeoutId);
+\u2022 **Gentle Progressions:** Bhuvan H L provides step-by-step modifications for every single asana.
+\u2022 **Props & Variations:** We guide you on using simple home props (yoga blocks, a strap, or folded blankets) to protect your joints.
+\u2022 **Zero Ego, Zero Judgment:** You practice at your body's natural threshold without strain.
+\u2022 **All Age Groups:** Our practitioners range from young working professionals to practitioners in their 50s and 60s overcoming stiffness and back pain.
 
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.answer) {
-          // Detect contextual actions
-          const actions = [];
-          const lowerAns = data.answer.toLowerCase();
-          if (lowerAns.includes("2000") || lowerAns.includes("plan") || lowerAns.includes("enroll") || lowerAns.includes("price")) {
-            actions.push({ label: "🧘 Enroll in 1-Month (₹2,000)", type: "register", plan: "1-month", primary: true });
-            actions.push({ label: "🌟 Join 3-Month (₹5,000)", type: "register", plan: "3-month" });
-          }
-          if (lowerAns.includes("whatsapp") || lowerAns.includes("contact") || lowerAns.includes("bhuvan")) {
-            actions.push({ label: "💬 Chat on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji! Following up from our AI chat." });
-          }
-          if (lowerAns.includes("vault") || lowerAns.includes("recording") || lowerAns.includes("lms")) {
-            actions.push({ label: "🎥 Explore LMS Video Vault", type: "scroll", target: "#lms" });
-          }
+Start with an open heart, and within 14 days you will feel a dramatic increase in energy, mobility, and peaceful sleep!`,actions:[{label:"\u{1F33F} Start as a Beginner (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Message Bhuvan on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji, I am a complete beginner and would like to start yoga."}]})},{id:"bhuvan_founder_profile",triggers:["bhuvan","instructor","founder","teacher","srinatha","who is bhuvan","qualification","experience","credentials","bio","about"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Meet Your Instructor \u2014 Bhuvan H L:**
 
-          return { text: data.answer, actions };
-        }
-      }
-    } catch (err) {
-      // API call failed or timed out; seamless fallback
-    } finally {
-      clearTimeout(timeoutId);
-    }
+\u2022 **Certification:** **500-hour YTTC** (Yoga Teacher Training Certification) from the world-renowned *Yoga with Srinatha Mysuru*.
+\u2022 **Experience:** **2 plus years** of dedicated professional experience in sports fitness, athletic conditioning, and yogic science.
+\u2022 **Lineage:** Rooted in the pure classical Mysore yoga tradition of Mysuru, Karnataka, India (the global birthplace of Ashtanga).
+\u2022 **Specialization:** Hatha yoga, dynamic Vinyasa sequencing, Pranayama breath mastery, guided Yoga Nidra, and therapeutic posture correction.
+\u2022 **Philosophy:** Yoga is not just physical gymnastics \u2014 it is a conscious journey to decompress the spine, balance hormones, and silence the restless mind.
 
-    return getFallbackResponse(question);
-  }
+Bhuvan personally leads every live class and reviews your posture progression.`,actions:[{label:"\u{1F9D8} Practice with Bhuvan (Enroll Now)",type:"register",plan:"3-month",primary:!0},{label:"\u{1F4AC} Connect with Bhuvan Directly",type:"whatsapp",text:"Hari Om Bhuvan Ji, I would love to connect and learn more about your teachings."}]})},{id:"payment_youpi",triggers:["payment","pay","upi","youpi","gpay","google pay","phonepe","paytm","bank","account","ifsc","transfer","canara","qr"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F YouPI-PG Zero-Fee Direct Payment Gateway:**
 
-  // ---------------------------------------------------------------------------
-  // 6. UI RENDERING & DOM CONSTRUCTS
-  // ---------------------------------------------------------------------------
-  let elements = {};
+We support seamless, 100% zero transaction fee direct UPI & Bank settlements:
 
-  function formatMarkdown(text) {
-    if (!text) return "";
-    let safe = text
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+**Direct UPI Transfer (GPay, PhonePe, Paytm, BHIM):**
+\u2022 **Primary UPI VPA:** \`bhuvanhl2000-2@okhdfcbank\`
+\u2022 **Payee Name:** BHUVAN H L
 
-    // Bold **text**
-    safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    // Italic *text*
-    safe = safe.replace(/\*(.*?)\*/g, '<em>$1</em>');
-    // Inline code `text`
-    safe = safe.replace(/`([^`]+)`/g, '<code style="background:rgba(11,59,44,0.08);padding:1px 5px;border-radius:4px;font-family:monospace;font-size:90%;color:#162E21;">$1</code>');
-    // Markdown links [text](url)
-    safe = safe.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#162E21;font-weight:600;text-decoration:underline;">$1</a>');
-    
-    // Lists & paragraphs
-    const lines = safe.split('\n');
-    let inList = false;
-    let html = '';
+**Direct Bank Transfer (NEFT / IMPS / RTGS):**
+\u2022 **Bank:** Canara Bank
+\u2022 **Account Name:** BHUVAN H L
+\u2022 **Account No:** \`17162010035300\`
+\u2022 **IFSC Code:** \`CNRB0011716\`
 
-    for (let line of lines) {
-      line = line.trim();
-      if (!line) {
-        if (inList) { html += '</ul>'; inList = false; }
-        continue;
-      }
+*After payment, your Google Meet batch link is sent instantly via WhatsApp & Email.*`,actions:[{label:"\u{1F680} Proceed to Register & Pay",type:"register",plan:"3-month",primary:!0},{label:"\u{1F4AC} Send Payment Proof on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji! I have made the payment. Sharing my screenshot here."}]})},{id:"lms_vault",triggers:["lms","video vault","recordings","vault","missed class","recorded","24/7","videos","library"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 24/7 LMS Video Vault:**
 
-      if (line.startsWith('• ') || line.startsWith('- ') || line.startsWith('* ')) {
-        if (!inList) { html += '<ul style="margin:6px 0 6px 18px;padding:0;list-style-type:disc;">'; inList = true; }
-        html += `<li style="margin-bottom:3px;">${line.substring(2)}</li>`;
-      } else if (/^\d+\.\s/.test(line)) {
-        if (inList) { html += '</ul>'; inList = false; }
-        html += `<p style="margin:4px 0;">${line}</p>`;
-      } else {
-        if (inList) { html += '</ul>'; inList = false; }
-        html += `<p style="margin:4px 0;">${line}</p>`;
-      }
-    }
+Our exclusive LMS Video Vault is included with the **3-Month (\u20B95,000)** and **6-Month (\u20B98,000)** memberships:
 
-    if (inList) html += '</ul>';
-    return html;
-  }
+\u2022 **24/7 On-Demand Streaming:** High-definition recordings of daily morning sessions so you never fall behind if you travel or have an early meeting.
+\u2022 **Specialized Modules:**
+  - Morning Sun Salutations & Mysore Breath Awakening
+  - Deep Hatha Hip Opening & Posture Alignment
+  - Pranayama Masterclass (Anulom Vilom, Bhastrika, Sheetali)
+  - Nervous System Reset & Yoga Nidra
+\u2022 **Protected Streaming:** Anti-download encrypted stream with zero ads and clear step-by-step guidance.`,actions:[{label:"\u{1F31F} Get Full LMS Vault Access (\u20B95,000)",type:"register",plan:"3-month",primary:!0},{label:"\u{1F3A5} Explore LMS Section on Page",type:"scroll",target:"#lms"}]})},{id:"research_gallery",triggers:["research","article","articles","journal","gallery","workshop","studies","evidence","science","benefits of yoga"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Scientific Research & Mysore Workshop Gallery:**
 
-  function createWidgetDOM() {
-    // Root container
-    const root = document.createElement('div');
-    root.id = 'bm-chat-widget-root';
+At Bhuvan Maps Wellness, classical yogic tradition meets modern scientific inquiry:
 
-    // Tooltip
-    const tooltip = document.createElement('div');
-    tooltip.className = 'bm-chat-tooltip';
-    tooltip.innerHTML = `<span>Namaste! Ask Yoga AI</span> <span style="color:#6CA382;">🕉️</span>`;
-    tooltip.onclick = () => toggleChatModal(true);
+\u2022 **20 Published Research Articles:** In-depth studies on autonomic nervous system regulation, spinal decompression, vagus nerve stimulation, and hormonal balance through Mysore yoga.
+\u2022 **Workshop Gallery:** Captures live posture alignment workshops, Mysore retreats, and personal transformation milestones.
 
-    // Auto-hide tooltip after 10 seconds or when hovered
-    setTimeout(() => {
-      if (!STATE.isOpen && tooltip) {
-        tooltip.classList.add('bm-hidden');
-      }
-    }, 12000);
+You can explore both sections directly on our website!`,actions:[{label:"\u{1F4DC} Read 20 Research Journal Articles",type:"link",url:"blogs/"},{label:"\u{1F5BC}\uFE0F View Mysore Workshop Gallery",type:"link",url:"gallery/"}]})},{id:"whatsapp_contact",triggers:["whatsapp","contact","phone","email","support","call","talk to bhuvan","chat on whatsapp","reach out"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Direct Personal Support with Bhuvan H L:**
 
-    // Trigger Button
-    const triggerBtn = document.createElement('button');
-    triggerBtn.className = 'bm-chat-trigger-btn';
-    triggerBtn.setAttribute('aria-label', 'Toggle Bhuvan Yoga AI Assistant');
-    triggerBtn.title = 'Ask Bhuvan Yoga AI';
-    triggerBtn.innerHTML = `
+We believe in genuine personal connection. You can reach out directly anytime:
+
+\u2022 **WhatsApp:** [${l.whatsappDisplay}](https://wa.me/${l.whatsappNumber})
+\u2022 **Email:** [${l.email}](mailto:${l.email})
+\u2022 **Studio Base:** Mysuru, Karnataka, India
+\u2022 **Response Time:** Typically within 15\u201330 minutes during daytime hours.
+
+Click below to open a direct WhatsApp chat with Bhuvan right now!`,actions:[{label:"\u{1F4AC} Chat with Bhuvan on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji! I would like to speak with you regarding the yoga classes.",primary:!0},{label:"\u{1F9D8} Browse Membership Plans",type:"scroll",target:"#pricing"}]})},{id:"health_benefits",triggers:["back pain","sciatica","sleep","insomnia","stress","weight","weight loss","anxiety","belly fat","spine","neck","hair","skin","benefits"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Therapeutic & Healing Benefits of Our Mysore Practice:**
+
+Daily morning practice under Bhuvan's guidance targets root causes of modern physical and mental stress:
+
+\u2022 **Spine & Back Health:** Systematic lumbar decompression, thoracic opening, and core activation relieve sciatica and desk-job slouching.
+\u2022 **Deep Sleep & Insomnia Relief:** Classical Pranayama and Yoga Nidra activate the parasympathetic nervous system (Vagus nerve) to restore restorative REM cycles.
+\u2022 **Healthy Metabolism & Weight Loss:** Dynamic Surya Namaskars stimulate digestion (*Jatharagni*) and burn visceral fat without joint impact.
+\u2022 **Stress & Anxiety Relief:** Regulated breathing lowers cortisol, calming restless overthinking and mental fatigue.
+\u2022 **Circulation & Vitality:** Inversions and breath retention enrich skin complexion and support hair root oxygenation.`,actions:[{label:"\u{1F31F} Join 3-Month Transformation (\u20B95,000)",type:"register",plan:"3-month",primary:!0},{label:"\u{1F4AC} Discuss Your Health Goals with Bhuvan",type:"whatsapp",text:"Hari Om Bhuvan Ji, I have some health goals (back pain/stress/weight) I want to address through yoga."}]})}];function y(e){const t=(e||"").toLowerCase().trim();for(const n of F)for(const a of n.triggers)if(t.includes(a))return n.buildResponse();return{text:`**Hari Om! \u{1F549}\uFE0F Namaste.**
+
+Thank you for reaching out to **Bhuvan Maps Wellness**.
+
+I can guide you on:
+\u2022 **Morning Batch:** 5:45 AM \u2013 6:45 AM IST on Google Meet (Mon\u2013Fri)
+\u2022 **Pricing:** 1-Month (\u20B92,000) & 3-Month Transformation (\u20B95,000)
+\u2022 **Instructor:** Bhuvan H L (500-hr YTTC Mysore, 8+ yrs experience)
+\u2022 **24/7 LMS Video Vault** & 20 Published Research Articles
+\u2022 **Direct Support:** WhatsApp at **+91 63642 15251**
+
+What would you like to know more about? You can choose a quick option below or type your question.`,actions:[{label:"\u23F0 Class Timings (5:45 AM)",type:"trigger_query",query:"What are the class timings?"},{label:"\u{1F4B0} 1-Month Plan (\u20B92,000)",type:"trigger_query",query:"Tell me about the \u20B92,000 plan"},{label:"\u{1F4BB} How Google Meet Works",type:"trigger_query",query:"How does Google Meet live class work?"},{label:"\u{1F4AC} Talk to Bhuvan on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji! I have a question regarding Bhuvan Maps Wellness."}]}}async function A(e,t){const n=new AbortController,a=setTimeout(()=>n.abort(),3800);try{const o=await fetch(l.apiEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},signal:n.signal,body:JSON.stringify({question:e,history:t.slice(-4).map(r=>({role:r.sender==="user"?"user":"assistant",content:r.text}))})});if(clearTimeout(a),o.ok){const r=await o.json();if(r&&r.answer){const d=[],c=r.answer.toLowerCase();return(c.includes("2000")||c.includes("plan")||c.includes("enroll")||c.includes("price"))&&(d.push({label:"\u{1F9D8} Enroll in 1-Month (\u20B92,000)",type:"register",plan:"1-month",primary:!0}),d.push({label:"\u{1F31F} Join 3-Month (\u20B95,000)",type:"register",plan:"3-month"})),(c.includes("whatsapp")||c.includes("contact")||c.includes("bhuvan"))&&d.push({label:"\u{1F4AC} Chat on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji! Following up from our AI chat."}),(c.includes("vault")||c.includes("recording")||c.includes("lms"))&&d.push({label:"\u{1F3A5} Explore LMS Video Vault",type:"scroll",target:"#lms"}),{text:r.answer,actions:d}}}}catch{}finally{clearTimeout(a)}return y(e)}let i={};function B(e){if(!e)return"";let t=e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");t=t.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>"),t=t.replace(/\*(.*?)\*/g,"<em>$1</em>"),t=t.replace(/`([^`]+)`/g,'<code style="background:rgba(11,59,44,0.08);padding:1px 5px;border-radius:4px;font-family:monospace;font-size:90%;color:#162E21;">$1</code>'),t=t.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer" style="color:#162E21;font-weight:600;text-decoration:underline;">$1</a>');const n=t.split(`
+`);let a=!1,o="";for(let r of n){if(r=r.trim(),!r){a&&(o+="</ul>",a=!1);continue}r.startsWith("\u2022 ")||r.startsWith("- ")||r.startsWith("* ")?(a||(o+='<ul style="margin:6px 0 6px 18px;padding:0;list-style-type:disc;">',a=!0),o+=`<li style="margin-bottom:3px;">${r.substring(2)}</li>`):/^\d+\.\s/.test(r)?(a&&(o+="</ul>",a=!1),o+=`<p style="margin:4px 0;">${r}</p>`):(a&&(o+="</ul>",a=!1),o+=`<p style="margin:4px 0;">${r}</p>`)}return a&&(o+="</ul>"),o}function T(){const e=document.createElement("div");e.id="bm-chat-widget-root";const t=document.createElement("div");t.className="bm-chat-tooltip",t.innerHTML='<span>Namaste! Ask Yoga AI</span> <span style="color:#6CA382;">\u{1F549}\uFE0F</span>',t.onclick=()=>p(!0),setTimeout(()=>{!s.isOpen&&t&&t.classList.add("bm-hidden")},12e3);const n=document.createElement("button");n.className="bm-chat-trigger-btn",n.setAttribute("aria-label","Toggle Bhuvan Yoga AI Assistant"),n.title="Ask Bhuvan Yoga AI",n.innerHTML=`
       <div class="bm-trigger-avatar-wrap">
-        <img src="${CONFIG.avatarUrl}" alt="Bhuvan H L" class="bm-trigger-avatar" onerror="this.onerror=null; this.src='${CONFIG.fallbackAvatarUrl}';" />
+        <img src="${l.avatarUrl}" alt="Bhuvan H L" class="bm-trigger-avatar" onerror="this.onerror=null; this.src='${l.fallbackAvatarUrl}';" />
       </div>
       <div class="bm-online-badge">
         <div class="bm-online-ping"></div>
@@ -1193,32 +828,21 @@
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </div>
-    `;
-    triggerBtn.onclick = () => toggleChatModal();
-
-    // -------------------------------------------------------------------------
-    // Chat Modal
-    // -------------------------------------------------------------------------
-    const modal = document.createElement('div');
-    modal.className = 'bm-chat-modal';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-labelledby', 'bm-chat-title');
-
-    modal.innerHTML = `
+    `,n.onclick=()=>p();const a=document.createElement("div");a.className="bm-chat-modal",a.setAttribute("role","dialog"),a.setAttribute("aria-labelledby","bm-chat-title"),a.innerHTML=`
       <!-- Header -->
       <div class="bm-modal-header">
         <div class="bm-header-info">
           <div class="bm-header-avatar-ring">
-            <img src="${CONFIG.avatarUrl}" alt="Bhuvan H L" class="bm-header-avatar" onerror="this.onerror=null; this.src='${CONFIG.fallbackAvatarUrl}';" />
+            <img src="${l.avatarUrl}" alt="Bhuvan H L" class="bm-header-avatar" onerror="this.onerror=null; this.src='${l.fallbackAvatarUrl}';" />
           </div>
           <div class="bm-header-titles">
             <div id="bm-chat-title" class="bm-header-title">
               <span>Bhuvan Yoga AI</span>
-              <span class="bm-om-symbol">🕉️</span>
+              <span class="bm-om-symbol">\u{1F549}\uFE0F</span>
             </div>
             <div class="bm-header-status">
               <span class="bm-header-status-dot"></span>
-              <span>Mysore Classical Yoga • Live AI</span>
+              <span>Mysore Classical Yoga \u2022 Live AI</span>
             </div>
           </div>
         </div>
@@ -1249,12 +873,12 @@
 
       <!-- Quick Suggestion Chips Tray -->
       <div id="bm-chips-tray" class="bm-chips-tray">
-        <button class="bm-chip" data-query="What are the class timings?">⏰ Class Timings</button>
-        <button class="bm-chip" data-query="Tell me about the ₹2,000 plan">💰 ₹2,000 Plan</button>
-        <button class="bm-chip" data-query="How does Google Meet live class work?">💻 Google Meet Live</button>
-        <button class="bm-chip" data-query="Can beginners join?">🧘 Can Beginners Join?</button>
-        <button class="bm-chip" data-query="Payment & UPI details">💳 UPI & Payment</button>
-        <button class="bm-chip" data-query="Talk to Bhuvan on WhatsApp">💬 WhatsApp Support</button>
+        <button class="bm-chip" data-query="What are the class timings?">\u23F0 Class Timings</button>
+        <button class="bm-chip" data-query="Tell me about the \u20B92,000 plan">\u{1F4B0} \u20B92,000 Plan</button>
+        <button class="bm-chip" data-query="How does Google Meet live class work?">\u{1F4BB} Google Meet Live</button>
+        <button class="bm-chip" data-query="Can beginners join?">\u{1F9D8} Can Beginners Join?</button>
+        <button class="bm-chip" data-query="Payment & UPI details">\u{1F4B3} UPI & Payment</button>
+        <button class="bm-chip" data-query="Talk to Bhuvan on WhatsApp">\u{1F4AC} WhatsApp Support</button>
       </div>
 
       <!-- Input Bar -->
@@ -1278,333 +902,53 @@
 
       <!-- Footer Note -->
       <div class="bm-chat-footer-note">
-        Direct guidance by Bhuvan H L • Mysore Classical Yoga
+        Direct guidance by Bhuvan H L \u2022 Mysore Classical Yoga
       </div>
-    `;
+    `,e.appendChild(t),e.appendChild(n),document.body.appendChild(e),document.body.appendChild(a),i={root:e,tooltip:t,triggerBtn:n,modal:a,messagesContainer:a.querySelector("#bm-chat-messages"),input:a.querySelector("#bm-chat-input"),sendBtn:a.querySelector("#bm-chat-send"),chipsTray:a.querySelector("#bm-chips-tray"),soundBtn:a.querySelector("#bm-btn-sound"),soundIcon:a.querySelector("#bm-sound-icon"),resetBtn:a.querySelector("#bm-btn-reset"),closeBtn:a.querySelector("#bm-btn-close")},C(),f()}function C(){i.soundBtn.onclick=()=>{s.soundEnabled=!s.soundEnabled,i.soundBtn.style.opacity=s.soundEnabled?"1":"0.5",i.soundBtn.title=s.soundEnabled?"Audio chime enabled":"Audio chime muted"},i.resetBtn.onclick=()=>{confirm("Reset chat and start a fresh session?")&&(s.history=[],i.messagesContainer.innerHTML="",f())},i.closeBtn.onclick=()=>p(!1),i.input.oninput=()=>{const e=i.input.value.trim();i.sendBtn.disabled=e.length===0||s.isTyping},i.input.onkeydown=e=>{e.key==="Enter"&&!e.shiftKey&&(e.preventDefault(),u())},i.sendBtn.onclick=()=>u(),i.chipsTray.addEventListener("click",e=>{const t=e.target.closest(".bm-chip");if(!t)return;const n=t.getAttribute("data-query");n&&g(n)}),document.addEventListener("keydown",e=>{e.key==="Escape"&&s.isOpen&&p(!1)})}function p(e){typeof e=="boolean"?s.isOpen=e:s.isOpen=!s.isOpen,s.isOpen?(i.modal.classList.add("bm-open"),i.triggerBtn.classList.add("bm-open"),i.tooltip.classList.add("bm-hidden"),setTimeout(()=>i.input.focus(),250),m()):(i.modal.classList.remove("bm-open"),i.triggerBtn.classList.remove("bm-open"))}function f(){b(`**Hari Om! \u{1F549}\uFE0F Namaste.**
 
-    root.appendChild(tooltip);
-    root.appendChild(triggerBtn);
-    document.body.appendChild(root);
-    document.body.appendChild(modal);
+I am your **Yogic AI Assistant** for **Bhuvan Maps Wellness**, trained on authentic Mysore classical yoga.
 
-    elements = {
-      root,
-      tooltip,
-      triggerBtn,
-      modal,
-      messagesContainer: modal.querySelector('#bm-chat-messages'),
-      input: modal.querySelector('#bm-chat-input'),
-      sendBtn: modal.querySelector('#bm-chat-send'),
-      chipsTray: modal.querySelector('#bm-chips-tray'),
-      soundBtn: modal.querySelector('#bm-btn-sound'),
-      soundIcon: modal.querySelector('#bm-sound-icon'),
-      resetBtn: modal.querySelector('#bm-btn-reset'),
-      closeBtn: modal.querySelector('#bm-btn-close')
-    };
+I can help you with:
+\u2022 **Live Google Meet Timings:** 5:45 AM \u2013 6:45 AM IST (Mon\u2013Fri)
+\u2022 **2026 Special Plans:** \u20B92,000 (1-Mo) & \u20B95,000 (3-Mo Transformation)
+\u2022 **Zero-Fee UPI Payments** via YouPI-PG
+\u2022 **24/7 LMS Video Vault** recordings & 20 research articles
 
-    setupEventListeners();
-    renderWelcomeMessage();
-  }
-
-  function setupEventListeners() {
-    // Sound toggle
-    elements.soundBtn.onclick = () => {
-      STATE.soundEnabled = !STATE.soundEnabled;
-      elements.soundBtn.style.opacity = STATE.soundEnabled ? "1" : "0.5";
-      elements.soundBtn.title = STATE.soundEnabled ? "Audio chime enabled" : "Audio chime muted";
-    };
-
-    // Reset conversation
-    elements.resetBtn.onclick = () => {
-      if (confirm("Reset chat and start a fresh session?")) {
-        STATE.history = [];
-        elements.messagesContainer.innerHTML = '';
-        renderWelcomeMessage();
-      }
-    };
-
-    // Close button
-    elements.closeBtn.onclick = () => toggleChatModal(false);
-
-    // Input changes & Send trigger
-    elements.input.oninput = () => {
-      const val = elements.input.value.trim();
-      elements.sendBtn.disabled = val.length === 0 || STATE.isTyping;
-    };
-
-    elements.input.onkeydown = (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        handleSendMessage();
-      }
-    };
-
-    elements.sendBtn.onclick = () => handleSendMessage();
-
-    // Suggestion chips
-    elements.chipsTray.addEventListener('click', (e) => {
-      const btn = e.target.closest('.bm-chip');
-      if (!btn) return;
-      const query = btn.getAttribute('data-query');
-      if (query) {
-        handleUserQuery(query);
-      }
-    });
-
-    // Close modal on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && STATE.isOpen) {
-        toggleChatModal(false);
-      }
-    });
-  }
-
-  // ---------------------------------------------------------------------------
-  // 7. MESSAGE HANDLING & DISPATCH
-  // ---------------------------------------------------------------------------
-  function toggleChatModal(forceOpen) {
-    if (typeof forceOpen === 'boolean') {
-      STATE.isOpen = forceOpen;
-    } else {
-      STATE.isOpen = !STATE.isOpen;
-    }
-
-    if (STATE.isOpen) {
-      elements.modal.classList.add('bm-open');
-      elements.triggerBtn.classList.add('bm-open');
-      elements.tooltip.classList.add('bm-hidden');
-      setTimeout(() => elements.input.focus(), 250);
-      scrollToBottom();
-    } else {
-      elements.modal.classList.remove('bm-open');
-      elements.triggerBtn.classList.remove('bm-open');
-    }
-  }
-
-  function renderWelcomeMessage() {
-    appendBotMessage(
-      `**Hari Om! 🕉️ Namaste.**\n\n` +
-      `I am your **Yogic AI Assistant** for **Bhuvan Maps Wellness**, trained on authentic Mysore classical yoga.\n\n` +
-      `I can help you with:\n` +
-      `• **Live Google Meet Timings:** 5:45 AM – 6:45 AM IST (Mon–Fri)\n` +
-      `• **2026 Special Plans:** ₹2,000 (1-Mo) & ₹5,000 (3-Mo Transformation)\n` +
-      `• **Zero-Fee UPI Payments** via YouPI-PG\n` +
-      `• **24/7 LMS Video Vault** recordings & 20 research articles\n\n` +
-      `How may I assist your yogic journey today?`,
-      [
-        { label: "⏰ Class Timings & Routine", type: "trigger_query", query: "What are the class timings?" },
-        { label: "💰 ₹2,000 1-Month Plan Details", type: "trigger_query", query: "Tell me about the ₹2,000 plan" },
-        { label: "💻 How Google Meet Live Works", type: "trigger_query", query: "How does Google Meet live class work?" },
-        { label: "💬 Talk to Bhuvan on WhatsApp", type: "whatsapp", text: "Hari Om Bhuvan Ji! I would like to join the morning yoga batch." }
-      ]
-    );
-  }
-
-  function getTimeString() {
-    const d = new Date();
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  function appendUserMessage(text) {
-    const row = document.createElement('div');
-    row.className = 'bm-msg-row bm-user';
-    row.innerHTML = `
+How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Routine",type:"trigger_query",query:"What are the class timings?"},{label:"\u{1F4B0} \u20B92,000 1-Month Plan Details",type:"trigger_query",query:"Tell me about the \u20B92,000 plan"},{label:"\u{1F4BB} How Google Meet Live Works",type:"trigger_query",query:"How does Google Meet live class work?"},{label:"\u{1F4AC} Talk to Bhuvan on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji! I would like to join the morning yoga batch."}])}function v(){return new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}function S(e){const t=document.createElement("div");t.className="bm-msg-row bm-user",t.innerHTML=`
       <div class="bm-msg-bubble">
-        <p>${text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-        <span class="bm-msg-time">${getTimeString()}</span>
+        <p>${e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</p>
+        <span class="bm-msg-time">${v()}</span>
       </div>
-    `;
-    elements.messagesContainer.appendChild(row);
-    scrollToBottom();
-    STATE.history.push({ sender: 'user', text });
-  }
-
-  function appendBotMessage(text, actions = []) {
-    const row = document.createElement('div');
-    row.className = 'bm-msg-row bm-bot';
-
-    let actionsHtml = '';
-    if (actions && actions.length > 0) {
-      actionsHtml = '<div class="bm-actions-container">';
-      for (const act of actions) {
-        let extraClass = act.primary ? 'bm-primary-action' : '';
-        if (act.type === 'whatsapp') extraClass += ' bm-whatsapp-action';
-
-        actionsHtml += `
+    `,i.messagesContainer.appendChild(t),m(),s.history.push({sender:"user",text:e})}function b(e,t=[]){const n=document.createElement("div");n.className="bm-msg-row bm-bot";let a="";if(t&&t.length>0){a='<div class="bm-actions-container">';for(const o of t){let r=o.primary?"bm-primary-action":"";o.type==="whatsapp"&&(r+=" bm-whatsapp-action"),a+=`
           <button 
             type="button" 
-            class="bm-action-btn ${extraClass}" 
-            data-action-type="${act.type}" 
-            data-action-plan="${act.plan || ''}" 
-            data-action-query="${act.query || ''}"
-            data-action-url="${act.url || ''}"
-            data-action-target="${act.target || ''}"
-            data-action-text="${act.text || ''}"
+            class="bm-action-btn ${r}" 
+            data-action-type="${o.type}" 
+            data-action-plan="${o.plan||""}" 
+            data-action-query="${o.query||""}"
+            data-action-url="${o.url||""}"
+            data-action-target="${o.target||""}"
+            data-action-text="${o.text||""}"
           >
-            <span>${act.label}</span>
+            <span>${o.label}</span>
             <span>&rarr;</span>
           </button>
-        `;
-      }
-      actionsHtml += '</div>';
-    }
-
-    row.innerHTML = `
+        `}a+="</div>"}n.innerHTML=`
       <div class="bm-msg-avatar">
-        <img src="${CONFIG.avatarUrl}" alt="Bhuvan H L" onerror="this.onerror=null; this.src='${CONFIG.fallbackAvatarUrl}';" />
+        <img src="${l.avatarUrl}" alt="Bhuvan H L" onerror="this.onerror=null; this.src='${l.fallbackAvatarUrl}';" />
       </div>
       <div class="bm-msg-bubble">
-        ${formatMarkdown(text)}
-        ${actionsHtml}
-        <span class="bm-msg-time">${getTimeString()}</span>
+        ${B(e)}
+        ${a}
+        <span class="bm-msg-time">${v()}</span>
       </div>
-    `;
-
-    // Attach click listeners to action buttons
-    row.querySelectorAll('.bm-action-btn').forEach(btn => {
-      btn.onclick = () => {
-        const type = btn.getAttribute('data-action-type');
-        const plan = btn.getAttribute('data-action-plan');
-        const query = btn.getAttribute('data-action-query');
-        const url = btn.getAttribute('data-action-url');
-        const target = btn.getAttribute('data-action-target');
-        const text = btn.getAttribute('data-action-text');
-
-        handleActionClick({ type, plan, query, url, target, text });
-      };
-    });
-
-    elements.messagesContainer.appendChild(row);
-    scrollToBottom();
-    STATE.history.push({ sender: 'bot', text, actions });
-
-    playPeacefulChime();
-  }
-
-  function showTypingIndicator() {
-    STATE.isTyping = true;
-    elements.sendBtn.disabled = true;
-
-    const ind = document.createElement('div');
-    ind.id = 'bm-typing-ind';
-    ind.className = 'bm-msg-row bm-bot';
-    ind.innerHTML = `
+    `,n.querySelectorAll(".bm-action-btn").forEach(o=>{o.onclick=()=>{const r=o.getAttribute("data-action-type"),d=o.getAttribute("data-action-plan"),c=o.getAttribute("data-action-query"),P=o.getAttribute("data-action-url"),L=o.getAttribute("data-action-target"),E=o.getAttribute("data-action-text");H({type:r,plan:d,query:c,url:P,target:L,text:E})}}),i.messagesContainer.appendChild(n),m(),s.history.push({sender:"bot",text:e,actions:t}),M()}function I(){s.isTyping=!0,i.sendBtn.disabled=!0;const e=document.createElement("div");e.id="bm-typing-ind",e.className="bm-msg-row bm-bot",e.innerHTML=`
       <div class="bm-msg-avatar">
-        <img src="${CONFIG.avatarUrl}" alt="Bhuvan H L" onerror="this.onerror=null; this.src='${CONFIG.fallbackAvatarUrl}';" />
+        <img src="${l.avatarUrl}" alt="Bhuvan H L" onerror="this.onerror=null; this.src='${l.fallbackAvatarUrl}';" />
       </div>
       <div class="bm-typing-indicator">
         <div class="bm-typing-dot"></div>
         <div class="bm-typing-dot"></div>
         <div class="bm-typing-dot"></div>
       </div>
-    `;
-    elements.messagesContainer.appendChild(ind);
-    scrollToBottom();
-  }
-
-  function hideTypingIndicator() {
-    STATE.isTyping = false;
-    const ind = document.getElementById('bm-typing-ind');
-    if (ind) ind.remove();
-    elements.sendBtn.disabled = elements.input.value.trim().length === 0;
-  }
-
-  function scrollToBottom() {
-    setTimeout(() => {
-      elements.messagesContainer.scrollTop = elements.messagesContainer.scrollHeight;
-    }, 50);
-  }
-
-  // ---------------------------------------------------------------------------
-  // 8. INTERACTIVE ACTIONS (ENROLL, SCROLL, WHATSAPP, LINK)
-  // ---------------------------------------------------------------------------
-  function handleActionClick(action) {
-    if (!action) return;
-
-    if (action.type === 'register') {
-      // 1. Check if the page has window.openBhuvanRegistration
-      const plan = action.plan || '3-month';
-      if (typeof window.openBhuvanRegistration === 'function') {
-        window.openBhuvanRegistration(plan);
-        // On small mobile, close chat modal to view form
-        if (window.innerWidth < 640) {
-          toggleChatModal(false);
-        }
-      } else {
-        // Fallback: smooth scroll to pricing or open register link
-        const pricingSec = document.querySelector('#pricing') || document.querySelector('#classes');
-        if (pricingSec) {
-          pricingSec.scrollIntoView({ behavior: 'smooth' });
-          if (window.innerWidth < 640) toggleChatModal(false);
-        } else {
-          window.location.href = `/#pricing`;
-        }
-      }
-    } else if (action.type === 'whatsapp') {
-      const msg = encodeURIComponent(action.text || "Hari Om Bhuvan Ji! I would like to know more about the classes.");
-      window.open(`https://wa.me/${CONFIG.whatsappNumber}?text=${msg}`, '_blank');
-    } else if (action.type === 'trigger_query') {
-      handleUserQuery(action.query);
-    } else if (action.type === 'scroll') {
-      const el = document.querySelector(action.target);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-        if (window.innerWidth < 640) toggleChatModal(false);
-      } else {
-        window.location.href = `/${action.target}`;
-      }
-    } else if (action.type === 'link') {
-      window.location.href = action.url;
-    }
-  }
-
-  async function handleSendMessage() {
-    const text = elements.input.value.trim();
-    if (!text || STATE.isTyping) return;
-
-    elements.input.value = '';
-    elements.sendBtn.disabled = true;
-    appendUserMessage(text);
-
-    showTypingIndicator();
-
-    try {
-      const botResponse = await queryAIBackend(text, STATE.history);
-      hideTypingIndicator();
-      appendBotMessage(botResponse.text, botResponse.actions);
-    } catch (e) {
-      hideTypingIndicator();
-      const fallback = getFallbackResponse(text);
-      appendBotMessage(fallback.text, fallback.actions);
-    }
-  }
-
-  function handleUserQuery(query) {
-    if (!STATE.isOpen) toggleChatModal(true);
-    elements.input.value = query;
-    handleSendMessage();
-  }
-
-  // Expose global helper for programmatic invocation
-  window.BhuvanYogaAI = {
-    open: () => toggleChatModal(true),
-    close: () => toggleChatModal(false),
-    ask: (q) => handleUserQuery(q),
-    toggle: () => toggleChatModal()
-  };
-
-  // ---------------------------------------------------------------------------
-  // 9. BOOTSTRAP WIDGET ON DOM READY
-  // ---------------------------------------------------------------------------
-  function initialize() {
-    injectStyles();
-    createWidgetDOM();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initialize);
-  } else {
-    initialize();
-  }
-
-})();
+    `,i.messagesContainer.appendChild(e),m()}function x(){s.isTyping=!1;const e=document.getElementById("bm-typing-ind");e&&e.remove(),i.sendBtn.disabled=i.input.value.trim().length===0}function m(){setTimeout(()=>{i.messagesContainer.scrollTop=i.messagesContainer.scrollHeight},50)}function H(e){if(e)if(e.type==="register"){const t=e.plan||"3-month";if(typeof window.openBhuvanRegistration=="function")window.openBhuvanRegistration(t),window.innerWidth<640&&p(!1);else{const n=document.querySelector("#pricing")||document.querySelector("#classes");n?(n.scrollIntoView({behavior:"smooth"}),window.innerWidth<640&&p(!1)):window.location.href="/#pricing"}}else if(e.type==="whatsapp"){const t=encodeURIComponent(e.text||"Hari Om Bhuvan Ji! I would like to know more about the classes.");window.open(`https://wa.me/${l.whatsappNumber}?text=${t}`,"_blank")}else if(e.type==="trigger_query")g(e.query);else if(e.type==="scroll"){const t=document.querySelector(e.target);t?(t.scrollIntoView({behavior:"smooth"}),window.innerWidth<640&&p(!1)):window.location.href=`/${e.target}`}else e.type==="link"&&(window.location.href=e.url)}async function u(){const e=i.input.value.trim();if(!(!e||s.isTyping)){i.input.value="",i.sendBtn.disabled=!0,S(e),I();try{const t=await A(e,s.history);x(),b(t.text,t.actions)}catch{x();const n=y(e);b(n.text,n.actions)}}}function g(e){s.isOpen||p(!0),i.input.value=e,u()}window.BhuvanYogaAI={open:()=>p(!0),close:()=>p(!1),ask:e=>g(e),toggle:()=>p()};function w(){k(),T()}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",w):w()})();

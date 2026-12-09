@@ -217,10 +217,26 @@ def esc(t):
     return html.escape(str(t or ""), quote=True)
 
 
+def webp_img_attrs(img_path):
+    base = os.path.splitext(img_path)[0]
+    src = f"{base}.webp"
+    p480 = os.path.join(PUBLIC_DIR, (base + "-480w.webp").lstrip("/"))
+    p800 = os.path.join(PUBLIC_DIR, (base + "-800w.webp").lstrip("/"))
+    parts = []
+    if os.path.exists(p480):
+        parts.append(f"{base}-480w.webp 480w")
+    if os.path.exists(p800):
+        parts.append(f"{base}-800w.webp 800w")
+    parts.append(f"{src} 1200w")
+    srcset = ", ".join(parts)
+    return src, srcset
+
+
 def render_page(p):
     slug = p["slug"]
     canonical = f"https://www.bhuvanmapswellness.com/{slug}/"
-    img_url = f"https://www.bhuvanmapswellness.com{p['image']}"
+    img_src, img_srcset = webp_img_attrs(p["image"])
+    img_url = f"https://www.bhuvanmapswellness.com{img_src}"
     wa_url = f"https://wa.me/916364215251?text={html.escape(p['whatsapp_msg'])}"
 
     ld_graph = {
@@ -375,13 +391,13 @@ def render_page(p):
         </div>
       </div>
       <div class="lg:col-span-5">
-        <img src="{esc(p['image'])}" alt="{esc(p['title'])}" width="800" height="600" class="w-full h-72 sm:h-80 object-cover rounded-3xl border border-[#DCE8DD] shadow-sm" />
+        <img src="{esc(img_src)}" srcset="{esc(img_srcset)}" sizes="(max-width: 1024px) 100vw, 42vw" alt="{esc(p['title'])}" width="800" height="600" fetchpriority="high" decoding="async" class="w-full h-72 sm:h-80 object-cover rounded-3xl border border-[#DCE8DD] shadow-sm" />
       </div>
     </section>
 
     <!-- E-E-A-T Authentic Mysore Lineage & Training Section -->
     <section class="bg-[#EAF1E9] rounded-3xl p-6 sm:p-8 border border-[#C3D8C4] flex flex-col sm:flex-row items-center gap-6">
-      <img src="/images/hero_bhuvan_meditation.jpg" alt="Bhuvan H L — 500-hr YTTC Mysore Teacher" width="96" height="96" class="w-24 h-24 rounded-full object-cover border-2 border-[#162E21] flex-shrink-0" />
+      <img src="/images/hero_bhuvan_meditation.webp" alt="Bhuvan H L — 500-hr YTTC Mysore Teacher" width="96" height="96" loading="lazy" decoding="async" class="w-24 h-24 rounded-full object-cover border-2 border-[#162E21] flex-shrink-0" />
       <div class="space-y-2">
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#538466]">Teacher E-E-A-T &amp; Credentials</p>
         <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#162E21]">Authentic Mysore Lineage &amp; Training</h2>

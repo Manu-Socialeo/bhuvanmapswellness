@@ -79,7 +79,16 @@ def render_article_page(art, all_articles_by_slug):
     img_path = art.get("image", "/images/class_hatha.jpg")
     if not img_path.startswith("/"):
         img_path = "/" + img_path
-    img_url = f"https://www.bhuvanmapswellness.com{img_path}"
+    base_img = os.path.splitext(img_path)[0]
+    webp_src = base_img + ".webp"
+    srcset_parts = []
+    for tw in (480, 800):
+        cand = os.path.join(ROOT_DIR, "public", (f"{base_img}-{tw}w.webp").lstrip("/"))
+        if os.path.exists(cand):
+            srcset_parts.append(f"{base_img}-{tw}w.webp {tw}w")
+    srcset_parts.append(f"{webp_src} 1200w")
+    img_srcset = ", ".join(srcset_parts)
+    img_url = f"https://www.bhuvanmapswellness.com{webp_src}"
 
     aeo = art.get("aeoSummary") or {}
     scripture = art.get("scriptureReference") or {}
@@ -325,7 +334,7 @@ def render_article_page(art, all_articles_by_slug):
         <p class="text-base sm:text-lg text-[#3F644E] leading-relaxed">{esc(art.get('subtitle', ''))}</p>
 
         <div class="flex items-center gap-3 pt-2">
-          <img src="{esc(art.get('authorAvatar', '/images/hero_bhuvan_meditation.jpg'))}" alt="{esc(art.get('author', 'Bhuvan H L'))}" width="44" height="44" class="w-11 h-11 rounded-full object-cover border border-[#C3D8C4]" />
+          <img src="/images/hero_bhuvan_meditation.webp" alt="{esc(art.get('author', 'Bhuvan H L'))}" width="44" height="44" loading="lazy" decoding="async" class="w-11 h-11 rounded-full object-cover border border-[#C3D8C4]" />
           <div>
             <p class="text-sm font-bold text-[#162E21]">{esc(art.get('author', 'Bhuvan H L'))}</p>
             <p class="text-xs text-[#538466]">{esc(art.get('authorRole', 'Founder & Lead Instructor'))}</p>
@@ -334,7 +343,7 @@ def render_article_page(art, all_articles_by_slug):
       </header>
 
       <div class="rounded-3xl overflow-hidden border border-[#DCE8DD] shadow-sm">
-        <img src="{esc(img_path)}" alt="{esc(art['title'])}" width="1200" height="675" class="w-full h-64 sm:h-96 object-cover" />
+        <img src="{esc(webp_src)}" srcset="{esc(img_srcset)}" sizes="(max-width: 1024px) 100vw, 896px" alt="{esc(art['title'])}" width="1200" height="675" fetchpriority="high" decoding="async" class="w-full h-64 sm:h-96 object-cover" />
       </div>
 
       {f'''<section class="bg-white rounded-3xl p-6 sm:p-8 border border-[#DCE8DD] shadow-sm space-y-4">
