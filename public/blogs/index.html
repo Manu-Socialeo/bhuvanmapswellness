@@ -32,42 +32,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            canvas: '#F4F7F2',
-            sage: {
-              50: '#F7FAF6',
-              100: '#EAF1E9',
-              200: '#DCE8DD',
-              300: '#C3D8C4',
-              400: '#8FB993',
-              500: '#6CA382',
-              600: '#538466',
-              700: '#3F644E',
-              800: '#2E4939',
-              900: '#1D3B2B',
-            },
-            forest: {
-              700: '#234631',
-              800: '#1A3625',
-              900: '#162E21',
-              950: '#0E1D14',
-            }
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
-            display: ['"Playfair Display"', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Compiled Tailwind CSS -->
+  <link rel="stylesheet" href="/css/styles.min.css" />
 
   <style>
     /* ======================================================== */
@@ -150,9 +116,9 @@
     }
   </style>
 
-  <!-- React 18 & ReactDOM via CDN -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Local React 18 & ReactDOM -->
+  <script src="/js/vendor/react.production.min.js"></script>
+  <script src="/js/vendor/react-dom.production.min.js"></script>
 
   <!-- Initial embedded catalog for instant zero-latency loading -->
   <script>
@@ -211,7 +177,45 @@
   </style>
 </head>
 <body class="bg-[#F4F7F2] text-forest-900 font-sans antialiased selection:bg-sage-300 selection:text-forest-900">
-  <div id="blog-app"></div>
+  <div id="blog-app">
+    <!-- Pre-rendered semantic SSR shell with indexable links to all 12 articles -->
+    <header class="w-full bg-[#162E21] text-white border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3">
+          <img src="/images/logo_badge.png?v=3" alt="Bhuvan Maps Wellness Emblem" width="44" height="44" class="w-11 h-11 rounded-full object-cover" />
+          <span class="font-serif text-lg tracking-widest uppercase font-semibold text-[#C2DDD0]">BHUVAN MAPS WELLNESS</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-white/90">
+          <a href="/">Home</a>
+          <a href="/classes/">Classes</a>
+          <a href="/gallery/">Gallery</a>
+          <a href="/blogs/">Blogs</a>
+          <a href="/portal/">Student Portal</a>
+        </nav>
+      </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-8">
+      <div class="space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#538466]">Mysore Yogic Research &amp; Guides</p>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-[#162E21]">Bhuvan Maps Wellness &mdash; Yogic Science &amp; Practice Journal</h1>
+        <p class="text-base text-[#2C4E3A] max-w-2xl">Evidence-based articles on classical Mysore Hatha Yoga, Pranayama breathwork, meditation, Nada Yoga, therapeutic recovery, and Ayurvedic living by Bhuvan H L.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+        <a href="/blogs/hatha-yoga-asana-alignment-principles/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Precision Alignment in Classical Mysore Hatha Yoga</h2><p class="text-xs text-[#538466] mt-1">Hatha Yoga &amp; Asana Alignment &bull; 8 min read</p></a>
+        <a href="/blogs/pranayama-breathwork-mastery-nervous-system/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Pranayama Mastery: Modulating the Nervous System</h2><p class="text-xs text-[#538466] mt-1">Pranayama &amp; Breathwork &bull; 7 min read</p></a>
+        <a href="/blogs/meditation-mindfulness-dharana-to-dhyana/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">From Dharana to Dhyana: Neuroscience of Focus</h2><p class="text-xs text-[#538466] mt-1">Meditation &amp; Mindfulness &bull; 9 min read</p></a>
+        <a href="/blogs/sound-healing-vibrational-therapy-nada-yoga/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">The Science of Sound Healing &amp; Nada Yoga</h2><p class="text-xs text-[#538466] mt-1">Sound Healing &bull; 6 min read</p></a>
+        <a href="/blogs/corporate-wellness-ergonomics-desk-workers/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Desk Bound to Body Free: Yogic Ergonomics</h2><p class="text-xs text-[#538466] mt-1">Corporate Wellness &bull; 7 min read</p></a>
+        <a href="/blogs/therapeutic-yoga-lumbar-spine-injury-recovery/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Therapeutic Yoga for Lumbar Health</h2><p class="text-xs text-[#538466] mt-1">Therapeutic Yoga &bull; 10 min read</p></a>
+        <a href="/blogs/ayurvedic-nutrition-ahara-dinacharya-vitality/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Ahara &amp; Dinacharya: Ayurvedic Nutrition</h2><p class="text-xs text-[#538466] mt-1">Ayurvedic Lifestyle &bull; 8 min read</p></a>
+        <a href="/blogs/yogic-anatomy-fascia-nadis-prana-flow/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Yogic Anatomy: Fascia, Nadis &amp; Prana Flow</h2><p class="text-xs text-[#538466] mt-1">Yogic Anatomy &bull; 8 min read</p></a>
+        <a href="/blogs/stress-management-mental-clarity-yoga-nidra/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Mastering Chronic Stress with Yoga Nidra</h2><p class="text-xs text-[#538466] mt-1">Yoga Nidra &amp; Recovery &bull; 7 min read</p></a>
+        <a href="/blogs/womens-wellness-hormonal-balance-cycle-syncing/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Cycle Syncing &amp; Hormonal Balance Yoga</h2><p class="text-xs text-[#538466] mt-1">Women's Wellness &bull; 8 min read</p></a>
+        <a href="/blogs/beginners-guide-daily-morning-yoga-practice/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">The 21-Day Awakening: Beginner's Morning Guide</h2><p class="text-xs text-[#538466] mt-1">Beginner's Guide &bull; 6 min read</p></a>
+        <a href="/blogs/yoga-philosophy-ancient-wisdom-patanjali-eight-limbs/" class="block bg-white p-5 rounded-2xl border border-[#DCE8DD]"><h2 class="font-serif text-xl font-bold text-[#162E21]">Living Ashtanga: Patanjali's Eight Limbs</h2><p class="text-xs text-[#538466] mt-1">Yoga Philosophy &bull; 9 min read</p></a>
+      </div>
+    </main>
+  </div>
 
   <!-- React Blog Engine Application -->
   <script src="/js/blogs.bundle.js" defer></script>

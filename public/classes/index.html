@@ -174,42 +174,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            canvas: '#F4F7F2',
-            sage: {
-              50: '#F7FAF6',
-              100: '#EAF1E9',
-              200: '#DCE8DD',
-              300: '#C3D8C4',
-              400: '#8FB993',
-              500: '#6CA382',
-              600: '#538466',
-              700: '#3F644E',
-              800: '#2E4939',
-              900: '#1D3B2B',
-            },
-            forest: {
-              700: '#234631',
-              800: '#1A3625',
-              900: '#162E21',
-              950: '#0E1D14',
-            }
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
-            display: ['"Playfair Display"', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Compiled Tailwind CSS -->
+  <link rel="stylesheet" href="/css/styles.min.css" />
 
   <style>
     /* ======================================================== */
@@ -345,13 +311,65 @@
     }
   </style>
 
-  <!-- React 18 & ReactDOM via CDN -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <!-- Local React 18 & ReactDOM -->
+  <script src="/js/vendor/react.production.min.js"></script>
+  <script src="/js/vendor/react-dom.production.min.js"></script>
 </head>
 <body class="bg-[#F4F7F2] text-forest-900 font-sans antialiased selection:bg-sage-300 selection:text-forest-900">
 
-  <div id="classes-app"></div>
+  <div id="classes-app">
+    <!-- Pre-rendered semantic SSR shell for crawlers & first paint -->
+    <header class="w-full bg-[#162E21] text-white border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3">
+          <img src="/images/logo_badge.png?v=3" alt="Bhuvan Maps Wellness Emblem" width="44" height="44" class="w-11 h-11 rounded-full object-cover" />
+          <span class="font-serif text-lg tracking-widest uppercase font-semibold text-[#C2DDD0]">BHUVAN MAPS WELLNESS</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-white/90">
+          <a href="/">Home</a>
+          <a href="/classes/">Classes</a>
+          <a href="/gallery/">Gallery</a>
+          <a href="/blogs/">Blogs</a>
+          <a href="/portal/">Student Portal</a>
+        </nav>
+      </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-4 py-12 space-y-10">
+      <section class="space-y-3">
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#538466]">Live Online Mysore Batches</p>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-[#162E21]">Mysore Classical Yoga Classes &amp; Course Catalog</h1>
+        <p class="text-base text-[#2C4E3A] max-w-2xl">
+          Live Google Meet sessions Monday to Friday, 5:45 AM &ndash; 6:45 AM IST with Bhuvan H L (500-hr YTTC Mysuru). Plans start at &#8377;2,000/month and &#8377;5,000/quarter with full 24/7 LMS recordings.
+        </p>
+      </section>
+      <section class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-sm">
+        <article class="bg-white p-6 rounded-2xl border border-[#DCE8DD]">
+          <h2 class="font-serif text-2xl font-bold text-[#162E21]">Beginner Mysore Foundation</h2>
+          <p class="text-[#3F644E] mt-2">Gentle joint mobilization, Surya Namaskar foundations, and foundational breathing mechanics for complete beginners.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl border border-[#DCE8DD]">
+          <h2 class="font-serif text-2xl font-bold text-[#162E21]">Classical Hatha Alignment</h2>
+          <p class="text-[#3F644E] mt-2">Deep posture holds (Sthira Sukham), Pada Bandha grounding, and spinal decompression cues.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl border border-[#DCE8DD]">
+          <h2 class="font-serif text-2xl font-bold text-[#162E21]">Dynamic Vinyasa Flow</h2>
+          <p class="text-[#3F644E] mt-2">Fluid breath-linked transitions building cardiovascular endurance, core stability, and mobility.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl border border-[#DCE8DD]">
+          <h2 class="font-serif text-2xl font-bold text-[#162E21]">Power Yoga &amp; Conditioning</h2>
+          <p class="text-[#3F644E] mt-2">Strength-focused Ashtanga-inspired sequences for metabolic vitality and functional balance.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl border border-[#DCE8DD]">
+          <h2 class="font-serif text-2xl font-bold text-[#162E21]">Pranayama &amp; Yoga Nidra</h2>
+          <p class="text-[#3F644E] mt-2">Nadi Shodhana, Ujjayi, and guided Yoga Nidra for nervous system reset and restorative sleep.</p>
+        </article>
+        <article class="bg-white p-6 rounded-2xl border border-[#DCE8DD]">
+          <h2 class="font-serif text-2xl font-bold text-[#162E21]">1-on-1 Therapeutic Yoga</h2>
+          <p class="text-[#3F644E] mt-2">Custom tailored schedules for lumbar recovery, hormonal balance, and desk ergonomics.</p>
+        </article>
+      </section>
+    </main>
+  </div>
 
   <!-- React Classes Application Engine -->
   <script src="/js/classes.bundle.js" defer></script>

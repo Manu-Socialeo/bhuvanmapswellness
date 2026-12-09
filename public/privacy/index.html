@@ -38,42 +38,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            canvas: '#F4F7F2',
-            sage: {
-              50: '#F7FAF6',
-              100: '#EAF1E9',
-              200: '#DCE8DD',
-              300: '#C3D8C4',
-              400: '#8FB993',
-              500: '#6CA382',
-              600: '#538466',
-              700: '#3F644E',
-              800: '#2E4939',
-              900: '#1D3B2B',
-            },
-            forest: {
-              700: '#234631',
-              800: '#1A3625',
-              900: '#162E21',
-              950: '#0E1D14',
-            }
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', '"Playfair Display"', 'Georgia', 'serif'],
-            display: ['"Playfair Display"', 'serif'],
-            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Compiled Tailwind CSS -->
+  <link rel="stylesheet" href="/css/styles.min.css" />
 
   <style>
     /* ======================================================== */
@@ -156,8 +122,8 @@
     }
   </style>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Local Lucide Icons -->
+  <script src="/js/vendor/lucide.min.js"></script>
 
   <style>
     ::selection {
@@ -219,6 +185,8 @@
         <img 
           src="/images/logo_badge.png?v=3" 
           alt="Bhuvan Maps Wellness Emblem" 
+          width="40"
+          height="40"
           class="w-9 h-9 sm:w-10 sm:h-10 object-contain rounded-full shadow-xs group-hover:scale-105 transition-transform duration-300"
         />
         <span class="font-serif text-base sm:text-xl md:text-2xl tracking-[0.12em] uppercase text-forest-900 font-normal whitespace-nowrap">
@@ -309,7 +277,7 @@
 
   <!-- ================= PRINT WATERMARK / HEADER ================= -->
   <div class="hidden print-only p-6 border-b-2 border-forest-900 mb-6 text-center">
-    <h1 class="text-2xl font-serif font-semibold text-forest-950 tracking-tight">Bhuvan Maps Wellness &bull; Privacy Policy &amp; Data Charter</h1>
+    <p class="text-2xl font-serif font-semibold text-forest-950 tracking-tight">Bhuvan Maps Wellness &bull; Privacy Policy &amp; Data Charter</p>
     <p class="text-xs text-slate-600 mt-1">Authentic Mysore Yoga Academy &bull; Bhuvan H L (Certified 500-hr YTTC, Yoga with Srinatha Mysuru)</p>
     <p class="text-xs text-slate-500">Mysuru, Karnataka, India &bull; Phone: +91 63642 15251 &bull; bhuvanyoga@bhuvanmapswellness.com</p>
     <p class="text-[10px] text-slate-400 mt-1">Official Document &bull; Effective Date: November 2026</p>
@@ -791,7 +759,7 @@
   <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 lg:gap-8">
     <div class="lg:col-span-4 space-y-4">
       <div class="flex items-center gap-3">
-        <img src="/images/logo_badge.png?v=3" alt="Bhuvan Maps Wellness Logo" class="w-9 h-9 object-contain rounded-full shadow-2xs flex-shrink-0">
+        <img src="/images/logo_badge.png?v=3" alt="Bhuvan Maps Wellness Logo" width="36" height="36" class="w-9 h-9 object-contain rounded-full shadow-2xs flex-shrink-0">
         <span class="font-serif text-2xl font-normal text-[#6CA382] tracking-[0.05em] small-caps block">Bhuvan Maps Wellness</span>
       </div>
       <p class="text-[#5A6B60] font-light leading-relaxed text-xs sm:text-[13px]">Mysuru, Karnataka, India</p>
