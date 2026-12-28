@@ -1205,6 +1205,8 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
   }
 
   window.openScheduleModal = function(tabId) {
+    var calModal = document.getElementById("bmw-calendar-table-modal");
+    if (calModal) { calModal.classList.add("hidden"); calModal.classList.remove("flex"); }
     if (tabId) { activeTab = tabId; }
     var modal = ensureScheduleModal();
     renderScheduleBody(modal.querySelector("#bmw-schedule-body"));
@@ -1361,7 +1363,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
         '</div>',
         '<div class="bg-[#F4F7F2] px-6 py-3.5 border-t border-[#DCE8DD] flex flex-wrap items-center justify-between gap-3">',
           '<span class="text-xs text-[#5A6D63]">Click Details on any batch for full details, timings &amp; payment options</span>',
-          '<a href="/classes/" class="px-4 py-2 rounded-full bg-[#162E21] hover:bg-[#2C4E3A] text-white text-xs font-semibold transition">Explore All Classes &rarr;</a>',
+          '<div class="flex items-center gap-2"><button type="button" data-open-schedule="true" class="px-4 py-2 rounded-full bg-[#5E8C71] hover:bg-[#2C4E3A] text-white text-xs font-semibold transition cursor-pointer">Join Now &rarr;</button><a href="/classes/" class="px-4 py-2 rounded-full bg-[#162E21] hover:bg-[#2C4E3A] text-white text-xs font-semibold transition">Explore All Classes &rarr;</a></div>',
         '</div>',
       '</div>'
     ].join("");
@@ -1387,6 +1389,9 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
   }
 
   window.openCalendarTableModal = function() {
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (_) { window.scrollTo(0, 0); }
+    var schedModal = document.getElementById("bmw-schedule-modal");
+    if (schedModal) { schedModal.classList.add("hidden"); schedModal.classList.remove("flex"); }
     var modal = ensureCalendarTableModal();
     modal.classList.remove("hidden");
     modal.classList.add("flex");
