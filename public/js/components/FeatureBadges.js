@@ -1,7 +1,7 @@
 /**
  * Bhuvan Maps Wellness - Pure Vector Feature Badges Component
  * Reusable React component for the 3 About Us feature badges:
- * 1. Experienced Instructors (3 stars above silhouette with collar & tie)
+ * 1. Experienced Instructor (3 stars above silhouette with collar & tie)
  * 2. Inclusive Community (Clockwise circular orbit arrows with 4 figures)
  * 3. Holistic Approach (Pointed lotus leaf with blooming petals cradled by hand)
  */
@@ -42,7 +42,7 @@ window.FeatureBadges = function FeatureBadges() {
         {/* Typography in Lower Half of Arch */}
         <div className="relative z-10 w-full text-center flex-1 flex flex-col items-center justify-center pt-2 sm:pt-3 pb-2 sm:pb-3 px-0.5 sm:px-1">
           <h3 className="badge-card-title text-[12px] sm:text-[15px] md:text-[17px] lg:text-[18px]">
-            Experienced<br/>Instructors
+            Experienced<br/>Instructor
           </h3>
         </div>
       </div>

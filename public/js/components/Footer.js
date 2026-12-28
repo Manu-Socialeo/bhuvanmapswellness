@@ -176,7 +176,7 @@ window.BhuvanFooter = function BhuvanFooter() {
       </div>
 
       <div className="max-w-7xl mx-auto pt-3 mt-5 border-t border-gray-200/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#7A8B80] gap-4">
-        <p>© 2026 <a href="/admin/" target="_blank" rel="noopener noreferrer" className="hover:text-forest-900 transition" title="Admin Portal">Bhuvan Maps Wellness</a>. All rights reserved.</p>
+        <p>© 2027 <a href="/admin/" target="_blank" rel="noopener noreferrer" className="hover:text-forest-900 transition" title="Admin Portal">Bhuvan Maps Wellness</a>. All rights reserved.</p>
         <div className="flex items-center gap-1.5 text-sage-600 font-medium">
           <span>Designed by</span>
           <a href="https://wa.me/918722163256?text=Hi%20team%20socialeo%20i%20want%20to%20get%20my%20website%20built" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-900 text-white font-semibold text-[11px] hover:bg-forest-800 transition shadow-xs hover:scale-105 active:scale-95" title="Contact Website Builder (Socialeo)">

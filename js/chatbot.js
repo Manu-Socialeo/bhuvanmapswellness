@@ -702,9 +702,9 @@
 4. *06:30 \u2013 06:40 AM:* Pranayama (Anulom Vilom, Kapalabhati, Bhramari)
 5. *06:40 \u2013 06:45 AM:* Restorative Yoga Nidra & Shavasana sound healing
 
-Every student is observed live by **Bhuvan H L** with real-time verbal alignment feedback.`,actions:[{label:"\u{1F9D8} Join 2026 Morning Batch (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Confirm Timings on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji, I would like to join the 5:45 AM Google Meet morning batch."}]})},{id:"pricing_2000_plan",triggers:["2000","2,000","1 month","one month","monthly plan","starter plan","tell me about the \u20B92,000 plan","tell me about 2000"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 1-Month Live Google Meet Membership:**
+Every student is observed live by **Bhuvan H L** with real-time verbal alignment feedback.`,actions:[{label:"\u{1F9D8} Join 2027 Morning Batch (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Confirm Timings on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji, I would like to join the 5:45 AM Google Meet morning batch."}]})},{id:"pricing_2000_plan",triggers:["2000","2,000","1 month","one month","monthly plan","starter plan","tell me about the \u20B92,000 plan","tell me about 2000"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 1-Month Live Google Meet Membership:**
 
-\u2022 **Special 2026 Offer:** **\u20B92,000/- only** *(50% discount from original \u20B94,000)*
+\u2022 **Special 2027 Offer:** **\u20B92,000/- only** *(50% discount from original \u20B94,000)*
 \u2022 **Duration:** 30 Days (20 Interactive Live Classes, Mon-Fri)
 \u2022 **What's Included:**
   - Daily 5:45 AM \u2013 6:45 AM IST live classes on Google Meet
@@ -713,7 +713,7 @@ Every student is observed live by **Bhuvan H L** with real-time verbal alignment
   - Breathing techniques (Pranayama) & guided deep relaxation
   - Zero transaction fee payment via **YouPI-PG** direct settlement
 
-*Pro-tip:* If you want full 24/7 access to the **LMS Video Vault** recordings, our **3-Month Transformation (\u20B95,000)** is the most popular choice!`,actions:[{label:"\u2728 Enroll in 1-Month Plan (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F31F} Upgrade to 3-Month (\u20B95,000)",type:"register",plan:"3-month"},{label:"\u{1F4B3} View Payment & UPI Details",type:"trigger_query",query:"Payment & UPI details"}]})},{id:"all_pricing_plans",triggers:["pricing","price","fees","cost","plans","subscription","how much","membership","package","rate","discount","offer"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 2026 New Year Membership Plans (50% Off Active):**
+*Pro-tip:* If you want full 24/7 access to the **LMS Video Vault** recordings, our **3-Month Transformation (\u20B95,000)** is the most popular choice!`,actions:[{label:"\u2728 Enroll in 1-Month Plan (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F31F} Upgrade to 3-Month (\u20B95,000)",type:"register",plan:"3-month"},{label:"\u{1F4B3} View Payment & UPI Details",type:"trigger_query",query:"Payment & UPI details"}]})},{id:"all_pricing_plans",triggers:["pricing","price","fees","cost","plans","subscription","how much","membership","package","rate","discount","offer"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F 2027 New Year Membership Plans (50% Off Active):**
 
 **1. 1-Month Live Google Meet:** **\u20B92,000/-** *(was \u20B94,000)*
   \u2022 20 Live interactive morning classes with real-time posture corrections
@@ -911,7 +911,7 @@ I am your **Yogic AI Assistant** for **Bhuvan Maps Wellness**, trained on authen
 
 I can help you with:
 \u2022 **Live Google Meet Timings:** 5:45 AM \u2013 6:45 AM IST (Mon\u2013Fri)
-\u2022 **2026 Special Plans:** \u20B92,000 (1-Mo) & \u20B95,000 (3-Mo Transformation)
+\u2022 **2027 Special Plans:** \u20B92,000 (1-Mo) & \u20B95,000 (3-Mo Transformation)
 \u2022 **Zero-Fee UPI Payments** via YouPI-PG
 \u2022 **24/7 LMS Video Vault** recordings & 20 research articles
 
@@ -1204,7 +1204,8 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
     return modal;
   }
 
-  window.openScheduleModal = function() {
+  window.openScheduleModal = function(tabId) {
+    if (tabId) { activeTab = tabId; }
     var modal = ensureScheduleModal();
     renderScheduleBody(modal.querySelector("#bmw-schedule-body"));
     updateTabs(modal);
@@ -1295,4 +1296,107 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
   } else {
     handlePendingScroll();
   }
+})();
+;(function(){
+  if (window.__BMW_CALENDAR_TABLE_INIT__) return;
+  window.__BMW_CALENDAR_TABLE_INIT__ = true;
+
+  var ROWS = [
+    { name: "Batch 01: Pranayama", tag: "GROUP", tagCls: "bg-[#EAF1E9] text-[#162E21]", level: "All Levels", levelCls: "bg-emerald-50 text-emerald-800", days: "Mon - Fri (5:15 - 5:45 AM IST)", guidance: "Breath & Awareness", access: "23 Sessions \u2022 \u20B91,500/mo", batchId: "batch-1" },
+    { name: "Batch 02: Goal-Oriented Yoga", tag: "BEGINNER", tagCls: "bg-[#EAF1E9] text-[#162E21]", level: "Beginner & Intermediate", levelCls: "bg-sky-50 text-sky-800", days: "Mon - Fri (5:45 - 6:45 AM IST)", guidance: "Real-time Alignment", access: "23 Sessions \u2022 \u20B92,000/mo", batchId: "batch-2" },
+    { name: "Batch 03: Goal-Oriented Programme", tag: "HOLISTIC", tagCls: "bg-[#162E21] text-[#C2DDD0]", level: "Intermediate - Advanced", levelCls: "bg-rose-50 text-rose-800", days: "Mon - Fri (11:00 AM - 12:15 PM IST)", guidance: "Mechanics & Mobility", access: "23 Sessions \u2022 \u20B95,000/mo", batchId: "batch-3" },
+    { name: "Batch 04: 1-on-1 Personal Yoga", tag: "VIP", tagCls: "bg-purple-100 text-purple-800", level: "Individualised", levelCls: "bg-purple-50 text-purple-800", days: "Mon, Wed & Fri (12:15 - 1:15 PM IST)", guidance: "1-on-1 Private Dedicated", access: "25 Sessions \u2022 \u20B910,000", batchId: "batch-4" },
+    { name: "Chair & Iyengar Alignment", tag: "PROPS", tagCls: "bg-[#EAF1E9] text-[#162E21]", level: "Gentle / Prop-Assisted", levelCls: "bg-amber-50 text-amber-800", days: "Flexible Group / 1-on-1", guidance: "Structural & Joint Care", access: "24/7 LMS Access", href: "/classes/" },
+    { name: "Yin Yoga & Restorative", tag: "CALM", tagCls: "bg-[#EAF1E9] text-[#162E21]", level: "Slow & Sustained", levelCls: "bg-emerald-50 text-emerald-800", days: "Included in Holistic Batches", guidance: "Fascia & Nervous System", access: "24/7 LMS Access", href: "/classes/" }
+  ];
+
+  function ensureCalendarTableModal() {
+    var existing = document.getElementById("bmw-calendar-table-modal");
+    if (existing) return existing;
+    var modal = document.createElement("div");
+    modal.id = "bmw-calendar-table-modal";
+    modal.className = "fixed inset-0 z-[9999] hidden items-center justify-center bg-[#122A1E]/75 backdrop-blur-sm p-4 overflow-y-auto";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Yoga Classes & Batch Calendar");
+    modal.innerHTML = [
+      '<div class="relative w-full max-w-5xl bg-white text-[#122A1E] rounded-3xl border border-[#C2DDD0] shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">',
+        '<div class="bg-[#162E21] px-6 py-4 flex items-center justify-between gap-4" style="color:#FAFAF7">',
+          '<div>',
+            '<div class="text-[10px] font-bold tracking-[0.18em] uppercase" style="color:#C2DDD0">Bhuvan Maps Wellness &bull; Live IST Calendar</div>',
+            '<h2 class="font-serif text-xl sm:text-2xl font-medium tracking-wide uppercase mt-0.5" style="color:#FAFAF7">Classes &amp; Batch Schedule Overview</h2>',
+          '</div>',
+          '<button type="button" id="bmw-caltable-close" aria-label="Close Calendar" class="p-2 rounded-full bg-[#2C4E3A] hover:bg-[#3A634B] transition cursor-pointer flex-shrink-0" style="color:#FAFAF7">',
+            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>',
+          '</button>',
+        '</div>',
+        '<div class="overflow-x-auto overflow-y-auto">',
+          '<table class="w-full text-left border-collapse text-xs sm:text-sm">',
+            '<thead>',
+              '<tr class="bg-[#162E21] uppercase tracking-wider text-[11px]" style="color:#FAFAF7;border-top:1px solid rgba(194,221,208,0.2)">',
+                '<th class="py-3.5 px-5 font-semibold">Discipline / Batch</th>',
+                '<th class="py-3.5 px-4 font-semibold">Level</th>',
+                '<th class="py-3.5 px-4 font-semibold">Schedule (IST)</th>',
+                '<th class="py-3.5 px-4 font-semibold">Live Guidance</th>',
+                '<th class="py-3.5 px-4 font-semibold">Sessions &amp; Pricing</th>',
+                '<th class="py-3.5 px-5 font-semibold text-right">Action</th>',
+              '</tr>',
+            '</thead>',
+            '<tbody class="divide-y divide-slate-100">',
+              ROWS.map(function(r) {
+                var actionHtml = r.batchId
+                  ? '<button type="button" data-jump-batch="' + r.batchId + '" class="font-semibold text-[#162E21] hover:text-[#5E8C71] transition cursor-pointer whitespace-nowrap">Details &rarr;</button>'
+                  : '<a href="' + r.href + '" class="font-semibold text-[#162E21] hover:text-[#5E8C71] transition whitespace-nowrap">Details &rarr;</a>';
+                return '<tr class="hover:bg-[#F4F7F2]/70 transition">' +
+                  '<td class="py-3.5 px-5 font-semibold text-[#122A1E] whitespace-nowrap">' + r.name + ' <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ' + r.tagCls + '">' + r.tag + '</span></td>' +
+                  '<td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-md text-[11px] font-semibold ' + r.levelCls + '">' + r.level + '</span></td>' +
+                  '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">' + r.days + '</td>' +
+                  '<td class="py-3.5 px-4 text-[#2C4E3A] font-medium whitespace-nowrap">\u2713 ' + r.guidance + '</td>' +
+                  '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">\u2713 ' + r.access + '</td>' +
+                  '<td class="py-3.5 px-5 text-right">' + actionHtml + '</td>' +
+                '</tr>';
+              }).join(""),
+            '</tbody>',
+          '</table>',
+        '</div>',
+        '<div class="bg-[#F4F7F2] px-6 py-3.5 border-t border-[#DCE8DD] flex flex-wrap items-center justify-between gap-3">',
+          '<span class="text-xs text-[#5A6D63]">Click Details on any batch for full syllabus, timings &amp; payment options</span>',
+          '<a href="/classes/" class="px-4 py-2 rounded-full bg-[#162E21] hover:bg-[#2C4E3A] text-white text-xs font-semibold transition">Explore All Classes &rarr;</a>',
+        '</div>',
+      '</div>'
+    ].join("");
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", function(e) {
+      var jump = e.target.closest("[data-jump-batch]");
+      if (jump) {
+        var bid = jump.getAttribute("data-jump-batch");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (typeof window.openScheduleModal === "function") {
+          window.openScheduleModal(bid);
+        }
+        return;
+      }
+      if (e.target === modal || e.target.closest("#bmw-caltable-close")) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    });
+    return modal;
+  }
+
+  window.openCalendarTableModal = function() {
+    var modal = ensureCalendarTableModal();
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  };
+
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-open-calendar-table]");
+    if (btn) {
+      e.preventDefault();
+      window.openCalendarTableModal();
+    }
+  });
 })();

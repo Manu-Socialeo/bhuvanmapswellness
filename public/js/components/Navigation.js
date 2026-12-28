@@ -15,7 +15,7 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-4 tracking-wide font-sans">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>✨ <strong>2026 Batch Enrollment Open:</strong> 50% Flat Discount Active!</span>
+            <span>✨ <strong>2027 Batch Enrollment Open:</strong> 50% Flat Discount Active!</span>
           </span>
           <span className="hidden md:inline text-sage-400 opacity-60">•</span>
           <span className="hidden sm:inline">🌅 Daily Google Meet: <strong>5:45 AM - 6:45 AM IST</strong></span>
@@ -78,7 +78,7 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
 
             <button
               type="button"
-              data-open-schedule
+              data-open-calendar-table
               aria-label="Weekly Yoga Class Schedule"
               title="Weekly Yoga Class Schedule"
               className="p-2 rounded-full border border-sage-300 text-forest-900 hover:bg-sage-100 transition flex items-center justify-center cursor-pointer"
@@ -92,7 +92,8 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
             </button>
 
             <button 
-              onClick={() => onOpenRegister ? onOpenRegister('3-month') : (window.location.href = '/classes/')}
+              type="button"
+              data-open-schedule
               className="bg-sage-500 hover:bg-forest-900 text-white font-medium text-xs px-5 py-2.5 rounded-full transition-all duration-300 ease-in-out shadow-xs hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 flex items-center gap-1.5 group whitespace-nowrap"
             >
               <span>Join Now</span>
@@ -108,7 +109,7 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
               </a>
             <button
               type="button"
-              data-open-schedule
+              data-open-calendar-table
               aria-label="Weekly Yoga Class Schedule"
               title="Weekly Yoga Class Schedule"
               className="p-2 rounded-full border border-sage-300 text-forest-900 hover:bg-sage-100 transition flex items-center justify-center cursor-pointer"
@@ -159,7 +160,7 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
                 <span className="text-emerald-700">+91 63642 15251</span>
               </a>
               <button 
-                onClick={() => { setMobileMenuOpen(false); if (onOpenRegister) onOpenRegister('3-month'); else window.location.href = '/classes/'; }}
+                onClick={() => { setMobileMenuOpen(false); if (window.openScheduleModal) window.openScheduleModal(); }}
                 className="bg-sage-500 text-white font-medium text-xs px-4 py-2 rounded-full"
               >
                 Join Now &rarr;
