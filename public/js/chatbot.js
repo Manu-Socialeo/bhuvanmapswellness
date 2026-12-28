@@ -1147,6 +1147,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
     if (existing) return existing;
     var modal = document.createElement("div");
     modal.id = "bmw-schedule-modal";
+    modal.style.zIndex = "99999";
     modal.className = "fixed inset-0 z-[9999] hidden items-center justify-center bg-[#122A1E]/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto md:overflow-hidden";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
@@ -1155,13 +1156,13 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
       '<div class="relative w-full max-w-3xl bg-[#FAFAF7] text-[#122A1E] rounded-3xl border border-[#C2DDD0] shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">',
         '<div class="bg-[#162E21] text-[#FAFAF7] px-6 py-5 flex items-start justify-between gap-4 border-b border-[#2C4E3A]">',
           '<div>',
-            '<div class="flex items-center gap-2 text-[11px] font-sans font-bold tracking-[0.18em] text-[#C2DDD0] uppercase">',
+            '<div class="flex items-center gap-2 text-[11px] font-sans font-bold tracking-[0.18em] uppercase" style="color:#C2DDD0">',
               '<span class="w-4 h-[1.5px] bg-[#C2DDD0] inline-block"></span>',
               '<span>Monday \u2013 Sunday &bull; All Live Timings in IST</span>',
             '</div>',
-            '<h2 class="font-serif text-2xl sm:text-3xl font-medium tracking-wide uppercase mt-1">Weekly Yoga Schedule</h2>',
+            '<h2 class="font-serif text-2xl sm:text-3xl font-medium tracking-wide uppercase mt-1" style="color:#FAFAF7">Weekly Yoga Schedule</h2>',
           '</div>',
-          '<button type="button" id="bmw-schedule-close" aria-label="Close Schedule" class="p-2 rounded-full bg-[#2C4E3A] hover:bg-[#3A634B] text-[#FAFAF7] transition cursor-pointer flex-shrink-0">',
+          '<button type="button" id="bmw-schedule-close" aria-label="Close Schedule" class="p-2 rounded-full bg-[#2C4E3A] hover:bg-[#3A634B] transition cursor-pointer flex-shrink-0" style="color:#FAFAF7">',
             '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>',
           '</button>',
         '</div>',
@@ -1317,6 +1318,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
     if (existing) return existing;
     var modal = document.createElement("div");
     modal.id = "bmw-calendar-table-modal";
+    modal.style.zIndex = "99999";
     modal.className = "fixed inset-0 z-[9999] hidden items-center justify-center bg-[#122A1E]/75 backdrop-blur-sm p-4 overflow-y-auto";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
