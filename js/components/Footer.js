@@ -116,9 +116,8 @@ window.BhuvanFooter = function BhuvanFooter() {
         <div className="lg:col-span-3 space-y-3.5">
           <h4 className="font-serif text-xl font-normal text-[#2C3E35] tracking-wide small-caps">Opening Hours</h4>
           <div className="text-[#5A6B60] space-y-1.5 font-light text-xs sm:text-[13px] leading-relaxed">
-            <p>Monday to Saturday: 9:30 AM – 6:30 PM IST</p>
+            <p>Monday to Saturday: 5:30 AM – 6:30 PM IST</p>
             <p>Sunday: Closed (Self Sadhana)</p>
-            <p className="text-[12px] text-[#4A4A4A] pt-1 font-normal"><strong>Morning Batch:</strong> 5:45 AM – 6:45 AM IST</p>
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-2">
             <a href="https://wa.me/916364215251" target="_blank" rel="noopener noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#6CA382] hover:bg-[#162E21] flex items-center justify-center text-white transition shadow-2xs" title="WhatsApp" aria-label="WhatsApp">
@@ -159,7 +158,7 @@ window.BhuvanFooter = function BhuvanFooter() {
             <li><a href="/classes/" className="hover:text-forest-900 transition">Classes</a></li>
             <li><a href="/#pricing" className="hover:text-forest-900 transition">Pricing</a></li>
             <li><a href="/gallery/" className="hover:text-forest-900 transition">Gallery</a></li>
-            <li><a href="/blogs/" className="hover:text-forest-900 transition">Yoga Articles & Blog</a></li>
+            <li><a href="/blogs/" className="hover:text-forest-900 transition">Blogs</a></li>
             <li><a href="/#testimonials" className="hover:text-forest-900 transition">Testimonials</a></li>
             <li><a href="/#contact" className="hover:text-forest-900 transition">Contact</a></li>
           </ul>
