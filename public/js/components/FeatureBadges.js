@@ -1,5 +1,5 @@
 /**
- * Bhuvan Maps Wellness — Pure Vector Feature Badges Component
+ * Bhuvan Maps Wellness - Pure Vector Feature Badges Component
  * Reusable React component for the 3 About Us feature badges:
  * 1. Experienced Instructors (3 stars above silhouette with collar & tie)
  * 2. Inclusive Community (Clockwise circular orbit arrows with 4 figures)

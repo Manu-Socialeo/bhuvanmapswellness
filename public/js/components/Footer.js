@@ -1,5 +1,5 @@
 /**
- * Bhuvan Maps Wellness — Canonical Footer Component
+ * Bhuvan Maps Wellness - Canonical Footer Component
  * Single Source of Truth for the Footer, Mysore Live Widget, Policy Links & Contact Info.
  */
 

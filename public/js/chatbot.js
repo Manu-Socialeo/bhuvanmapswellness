@@ -1,4 +1,4 @@
-(function(){"use strict";if(window.__BHUVAN_CHATBOT_INITIALIZED__)return;window.__BHUVAN_CHATBOT_INITIALIZED__=!0;function h(e){const t=e.replace(/^\//,"");return window.location.protocol==="file:"?window.location.pathname.includes("/blogs/")||window.location.pathname.includes("/gallery/")||window.location.pathname.includes("/terms/")||window.location.pathname.includes("/privacy/")?"../"+t:t:"/"+t}const l={instructorName:"Bhuvan H L",credentials:"Certified 500-hr YTTC (Yoga with Srinatha Mysuru) \u2022 2 Plus Years Athletic Conditioning",studio:"Bhuvan Maps Wellness \u2022 Mysore Classical Yoga Tradition",timing:"Monday to Friday \u2022 5:45 AM - 6:45 AM IST (Live on Google Meet)",whatsappNumber:"916364215251",whatsappDisplay:"+91 63642 15251",email:"bhuvanyoga@bhuvanmapswellness.com",upiVpa:"bhuvanhl2000-2@okhdfcbank",bankName:"Canara Bank",bankAccount:"17162010035300",bankIfsc:"CNRB0011716",bankHolder:"BHUVAN H L",plans:{"1-month":{name:"1-Month Live Google Meet",price:"\u20B92,000",original:"\u20B94,000",discount:"50% OFF"},"3-month":{name:"3-Month Transformation",price:"\u20B95,000",monthly:"\u20B91,667/mo",original:"\u20B912,000",discount:"60% OFF"},"6-month":{name:"6-Month Mastery VIP",price:"\u20B98,000",monthly:"\u20B91,333/mo",original:"\u20B924,000",discount:"67% OFF"}},apiEndpoint:"/api/ai/chat",avatarUrl:h("images/hero_bhuvan_temple.webp?v=6"),fallbackAvatarUrl:h("images/logo_badge.png")},s={isOpen:!1,soundEnabled:!0,isTyping:!1,history:[]};function k(){if(document.getElementById("bhuvan-chatbot-styles"))return;const e=document.createElement("style");e.id="bhuvan-chatbot-styles",e.textContent=`
+(function(){"use strict";if(window.__BHUVAN_CHATBOT_INITIALIZED__)return;window.__BHUVAN_CHATBOT_INITIALIZED__=!0;function h(e){const t=e.replace(/^\//,"");return window.location.protocol==="file:"?window.location.pathname.includes("/blogs/")||window.location.pathname.includes("/gallery/")||window.location.pathname.includes("/terms/")||window.location.pathname.includes("/privacy/")?"../"+t:t:"/"+t}const l={instructorName:"Bhuvan H L",credentials:"Certified 500-hr YTTC (Yoga with Srinatha Mysuru) \u2022 2 Plus Years Athletic Conditioning",studio:"Bhuvan Maps Wellness \u2022 Mysore Classical Yoga Tradition",timing:"Monday to Friday \u2022 5:45 AM - 6:45 AM IST (Live on Google Meet)",whatsappNumber:"916364215251",whatsappDisplay:"+91 63642 15251",email:"bhuvanyoga@bhuvanmapswellness.com",upiVpa:"bhuvanhl2000-2@okhdfcbank",bankName:"Canara Bank",bankAccount:"17162010035300",bankIfsc:"CNRB0011716",bankHolder:"BHUVAN H L",plans:{"1-month":{name:"1-Month Live Google Meet",price:"\u20B92,000",original:"\u20B94,000",discount:"50% OFF"},"3-month":{name:"3-Month Transformation",price:"\u20B95,000",monthly:"\u20B91,667/mo",original:"\u20B912,000",discount:"60% OFF"},"6-month":{name:"6-Month Mastery VIP",price:"\u20B98,000",monthly:"\u20B91,333/mo",original:"\u20B924,000",discount:"67% OFF"}},apiEndpoint:"/api/ai/chat",avatarUrl:h("images/chat_avatar_bhuvan.webp?v=1"),fallbackAvatarUrl:h("images/logo_badge.png")},s={isOpen:!1,soundEnabled:!0,isTyping:!1,history:[]};function k(){if(document.getElementById("bhuvan-chatbot-styles"))return;const e=document.createElement("style");e.id="bhuvan-chatbot-styles",e.textContent=`
       :root {
         --bm-forest: #162E21;
         --bm-forest-deep: #0D1C14;
@@ -78,7 +78,7 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-        object-position: center top;
+        object-position: center center;
         transition: transform 0.3s ease;
       }
 
@@ -252,7 +252,7 @@
         height: 100%;
         border-radius: 50%;
         object-fit: cover;
-        object-position: center top;
+        object-position: center center;
         display: block;
       }
 
@@ -740,20 +740,20 @@ Unlike pre-recorded videos or passive webinars, Bhuvan Maps Wellness provides a 
 
 You get the discipline and accountability of an authentic Mysore shala from the comfort of your home!`,actions:[{label:"\u{1F680} Join Morning Batch on Google Meet",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Ask Bhuvan a Setup Question",type:"whatsapp",text:"Hari Om Bhuvan Ji! How should I set up my phone/mat for the Google Meet class?"}]})},{id:"beginners_suitability",triggers:["beginner","beginners","stiff","flexible","flexibility","can beginners join","never done yoga","age","old","starter","first time"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Absolutely, beginners are warmly welcome!**
 
-You do **not** need to be flexible to start yoga \u2014 yoga is the science of *becoming* supple, calm, and aligned.
+You do **not** need to be flexible to start yoga, yoga is the science of *becoming* supple, calm, and aligned.
 
 \u2022 **Gentle Progressions:** Bhuvan H L provides step-by-step modifications for every single asana.
 \u2022 **Props & Variations:** We guide you on using simple home props (yoga blocks, a strap, or folded blankets) to protect your joints.
 \u2022 **Zero Ego, Zero Judgment:** You practice at your body's natural threshold without strain.
 \u2022 **All Age Groups:** Our practitioners range from young working professionals to practitioners in their 50s and 60s overcoming stiffness and back pain.
 
-Start with an open heart, and within 14 days you will feel a dramatic increase in energy, mobility, and peaceful sleep!`,actions:[{label:"\u{1F33F} Start as a Beginner (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Message Bhuvan on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji, I am a complete beginner and would like to start yoga."}]})},{id:"bhuvan_founder_profile",triggers:["bhuvan","instructor","founder","teacher","srinatha","who is bhuvan","qualification","experience","credentials","bio","about"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Meet Your Instructor \u2014 Bhuvan H L:**
+Start with an open heart, and within 14 days you will feel a dramatic increase in energy, mobility, and peaceful sleep!`,actions:[{label:"\u{1F33F} Start as a Beginner (\u20B92,000)",type:"register",plan:"1-month",primary:!0},{label:"\u{1F4AC} Message Bhuvan on WhatsApp",type:"whatsapp",text:"Hari Om Bhuvan Ji, I am a complete beginner and would like to start yoga."}]})},{id:"bhuvan_founder_profile",triggers:["bhuvan","instructor","founder","teacher","srinatha","who is bhuvan","qualification","experience","credentials","bio","about"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F Meet Your Instructor, Bhuvan H L:**
 
 \u2022 **Certification:** **500-hour YTTC** (Yoga Teacher Training Certification) from the world-renowned *Yoga with Srinatha Mysuru*.
 \u2022 **Experience:** **2 plus years** of dedicated professional experience in sports fitness, athletic conditioning, and yogic science.
 \u2022 **Lineage:** Rooted in the pure classical Mysore yoga tradition of Mysuru, Karnataka, India (the global birthplace of Ashtanga).
 \u2022 **Specialization:** Hatha yoga, dynamic Vinyasa sequencing, Pranayama breath mastery, guided Yoga Nidra, and therapeutic posture correction.
-\u2022 **Philosophy:** Yoga is not just physical gymnastics \u2014 it is a conscious journey to decompress the spine, balance hormones, and silence the restless mind.
+\u2022 **Philosophy:** Yoga is not just physical gymnastics, it is a conscious journey to decompress the spine, balance hormones, and silence the restless mind.
 
 Bhuvan personally leads every live class and reviews your posture progression.`,actions:[{label:"\u{1F9D8} Practice with Bhuvan (Enroll Now)",type:"register",plan:"3-month",primary:!0},{label:"\u{1F4AC} Connect with Bhuvan Directly",type:"whatsapp",text:"Hari Om Bhuvan Ji, I would love to connect and learn more about your teachings."}]})},{id:"payment_youpi",triggers:["payment","pay","upi","youpi","gpay","google pay","phonepe","paytm","bank","account","ifsc","transfer","canara","qr"],buildResponse:()=>({text:`**Hari Om! \u{1F549}\uFE0F YouPI-PG Zero-Fee Direct Payment Gateway:**
 
@@ -1126,7 +1126,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
         pointsHtml +
         plansHtml +
         '<div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#DCE8DD]">' +
-          '<div><span class="text-[11px] uppercase tracking-wider text-[#5A6D63] block">Selected Plan</span><strong class="text-base font-bold text-[#122A1E]">' + activePlan.label + ' \u2014 ' + activePlan.price + '</strong></div>' +
+          '<div><span class="text-[11px] uppercase tracking-wider text-[#5A6D63] block">Selected Plan</span><strong class="text-base font-bold text-[#122A1E]">' + activePlan.label + ', ' + activePlan.price + '</strong></div>' +
           '<a href="' + joinUrl + '" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-[#162E21] hover:bg-[#2C4E3A] text-white text-xs font-semibold shadow-sm transition">Join ' + b.label + ' (' + activePlan.price + ') &rarr;</a>' +
         '</div>' +
       '</div>';

@@ -1,5 +1,5 @@
 /**
- * Bhuvan Maps Wellness — Canonical Navigation Component
+ * Bhuvan Maps Wellness - Canonical Navigation Component
  * Single Source of Truth for the Header Emblem, Brand Wordmark, Nav Links & Mobile Menu.
  * Preserves the Non-Negotiable Prime Directive from AGENTS.md:
  * NEVER remove, hide, or alter the brand emblem (images/logo_badge.png?v=3) or the wordmark (BHUVAN MAPS WELLNESS).
