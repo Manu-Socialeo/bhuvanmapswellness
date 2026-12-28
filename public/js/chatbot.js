@@ -1360,7 +1360,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
           '</table>',
         '</div>',
         '<div class="bg-[#F4F7F2] px-6 py-3.5 border-t border-[#DCE8DD] flex flex-wrap items-center justify-between gap-3">',
-          '<span class="text-xs text-[#5A6D63]">Click Details on any batch for full syllabus, timings &amp; payment options</span>',
+          '<span class="text-xs text-[#5A6D63]">Click Details on any batch for full details, timings &amp; payment options</span>',
           '<a href="/classes/" class="px-4 py-2 rounded-full bg-[#162E21] hover:bg-[#2C4E3A] text-white text-xs font-semibold transition">Explore All Classes &rarr;</a>',
         '</div>',
       '</div>'
