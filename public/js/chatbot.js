@@ -810,7 +810,7 @@ Thank you for reaching out to **Bhuvan Maps Wellness**.
 I can guide you on:
 \u2022 **Morning Batch:** 5:45 AM \u2013 6:45 AM IST on Google Meet (Mon\u2013Fri)
 \u2022 **Pricing:** 1-Month (\u20B92,000) & 3-Month Transformation (\u20B95,000)
-\u2022 **Instructor:** Bhuvan H L (500-hr YTTC Mysore, 8+ yrs experience)
+\u2022 **Instructor:** Bhuvan H L (500-Hour Certified Yoga Teacher, 2+ yrs yoga practice & 5+ yrs sports & fitness)
 \u2022 **24/7 LMS Video Vault** & 20 Published Research Articles
 \u2022 **Direct Support:** WhatsApp at **+91 63642 15251**
 
