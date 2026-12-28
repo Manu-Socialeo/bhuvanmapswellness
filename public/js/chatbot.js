@@ -1147,7 +1147,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
     if (existing) return existing;
     var modal = document.createElement("div");
     modal.id = "bmw-schedule-modal";
-    modal.className = "fixed inset-0 z-[9999] hidden items-center justify-center bg-[#122A1E]/75 backdrop-blur-sm p-4 overflow-y-auto";
+    modal.className = "fixed inset-0 z-[9999] hidden items-center justify-center bg-[#122A1E]/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto md:overflow-hidden";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Weekly Yoga Class Schedule");
@@ -1172,7 +1172,7 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
           }).join(""),
         '</div>',
         '<div id="bmw-schedule-body" class="p-5 sm:p-6 overflow-y-auto font-sans"></div>',
-        '<div class="bg-[#F4F7F2] px-6 py-3.5 border-t border-[#DCE8DD] flex flex-wrap items-center justify-between gap-3">',
+        '<div class="bg-[#F4F7F2] px-5 py-3 border-t border-[#DCE8DD] flex flex-wrap items-center justify-between gap-3">',
           '<span class="text-xs text-[#5A6D63]">Holistic Practice: Hatha, Ashtanga, Vinyasa, Yin &amp; Pranayama</span>',
           '<a href="https://wa.me/916364215251?text=Hari%20Om%20Bhuvan%20Ji!%20I%20would%20like%20help%20choosing%20a%20batch." target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-[#2C4E3A] text-[#162E21] hover:bg-[#EAF1E9] text-xs font-semibold transition">WhatsApp Support</a>',
         '</div>',
@@ -1322,8 +1322,8 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
     modal.setAttribute("aria-modal", "true");
     modal.setAttribute("aria-label", "Yoga Classes & Batch Calendar");
     modal.innerHTML = [
-      '<div class="relative w-full max-w-5xl bg-white text-[#122A1E] rounded-3xl border border-[#C2DDD0] shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">',
-        '<div class="bg-[#162E21] px-6 py-4 flex items-center justify-between gap-4" style="color:#FAFAF7">',
+      '<div class="relative w-full max-w-6xl bg-white text-[#122A1E] rounded-3xl border border-[#C2DDD0] shadow-2xl overflow-hidden my-auto max-h-[92vh] md:max-h-none flex flex-col">',
+        '<div class="bg-[#162E21] px-5 py-3.5 flex items-center justify-between gap-4" style="color:#FAFAF7">',
           '<div>',
             '<div class="text-[10px] font-bold tracking-[0.18em] uppercase" style="color:#C2DDD0">Bhuvan Maps Wellness &bull; Live IST Calendar</div>',
             '<h2 class="font-serif text-xl sm:text-2xl font-medium tracking-wide uppercase mt-0.5" style="color:#FAFAF7">Classes &amp; Batch Schedule Overview</h2>',
@@ -1332,16 +1332,16 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
             '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>',
           '</button>',
         '</div>',
-        '<div class="overflow-x-auto overflow-y-auto">',
-          '<table class="w-full text-left border-collapse text-xs sm:text-sm">',
+        '<div class="overflow-x-auto md:overflow-visible">',
+          '<table class="w-full text-left border-collapse text-xs">',
             '<thead>',
               '<tr class="bg-[#162E21] uppercase tracking-wider text-[11px]" style="color:#FAFAF7;border-top:1px solid rgba(194,221,208,0.2)">',
-                '<th class="py-3.5 px-5 font-semibold">Discipline / Batch</th>',
-                '<th class="py-3.5 px-4 font-semibold">Level</th>',
-                '<th class="py-3.5 px-4 font-semibold">Schedule (IST)</th>',
-                '<th class="py-3.5 px-4 font-semibold">Live Guidance</th>',
-                '<th class="py-3.5 px-4 font-semibold">Sessions &amp; Pricing</th>',
-                '<th class="py-3.5 px-5 font-semibold text-right">Action</th>',
+                '<th class="py-2.5 px-3.5 font-semibold">Discipline / Batch</th>',
+                '<th class="py-2.5 px-3 font-semibold">Level</th>',
+                '<th class="py-2.5 px-3 font-semibold">Schedule (IST)</th>',
+                '<th class="py-2.5 px-3 font-semibold">Live Guidance</th>',
+                '<th class="py-2.5 px-3 font-semibold">Sessions &amp; Pricing</th>',
+                '<th class="py-2.5 px-3.5 font-semibold text-right">Action</th>',
               '</tr>',
             '</thead>',
             '<tbody class="divide-y divide-slate-100">',
@@ -1350,12 +1350,12 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
                   ? '<button type="button" data-jump-batch="' + r.batchId + '" class="font-semibold text-[#162E21] hover:text-[#5E8C71] transition cursor-pointer whitespace-nowrap">Details &rarr;</button>'
                   : '<a href="' + r.href + '" class="font-semibold text-[#162E21] hover:text-[#5E8C71] transition whitespace-nowrap">Details &rarr;</a>';
                 return '<tr class="hover:bg-[#F4F7F2]/70 transition">' +
-                  '<td class="py-3.5 px-5 font-semibold text-[#122A1E] whitespace-nowrap">' + r.name + ' <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ' + r.tagCls + '">' + r.tag + '</span></td>' +
-                  '<td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-md text-[11px] font-semibold ' + r.levelCls + '">' + r.level + '</span></td>' +
-                  '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">' + r.days + '</td>' +
-                  '<td class="py-3.5 px-4 text-[#2C4E3A] font-medium whitespace-nowrap">\u2713 ' + r.guidance + '</td>' +
-                  '<td class="py-3.5 px-4 text-slate-600 whitespace-nowrap">\u2713 ' + r.access + '</td>' +
-                  '<td class="py-3.5 px-5 text-right">' + actionHtml + '</td>' +
+                  '<td class="py-2.5 px-3.5 font-semibold text-[#122A1E]">' + r.name + ' <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ' + r.tagCls + '">' + r.tag + '</span></td>' +
+                  '<td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md text-[11px] font-semibold inline-block ' + r.levelCls + '">' + r.level + '</span></td>' +
+                  '<td class="py-2.5 px-3 text-slate-600">' + r.days + '</td>' +
+                  '<td class="py-2.5 px-3 text-[#2C4E3A] font-medium">\u2713 ' + r.guidance + '</td>' +
+                  '<td class="py-2.5 px-3 text-slate-600">\u2713 ' + r.access + '</td>' +
+                  '<td class="py-2.5 px-3.5 text-right whitespace-nowrap">' + actionHtml + '</td>' +
                 '</tr>';
               }).join(""),
             '</tbody>',
