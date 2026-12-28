@@ -379,13 +379,20 @@ def render_article_page(art, all_articles_by_slug):
   <footer class="bg-[#162E21] text-[#C2DDD0] py-10 px-4 mt-12">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
       <p>&copy; 2026 Bhuvan Maps Wellness &middot; Classical Mysore Yoga &middot; Mysuru, Karnataka, India</p>
-      <div class="flex items-center gap-5">
+      <div class="flex flex-wrap items-center gap-4">
         <a href="/" class="hover:text-white">Home</a>
         <a href="/classes/" class="hover:text-white">Classes</a>
         <a href="/gallery/" class="hover:text-white">Gallery</a>
         <a href="/blogs/" class="hover:text-white">Blogs</a>
         <a href="/terms/" class="hover:text-white">Terms</a>
         <a href="/privacy/" class="hover:text-white">Privacy</a>
+        <a href="https://www.instagram.com/bhuvan_maps_wellness" target="_blank" rel="noopener noreferrer" class="hover:text-white">Instagram</a>
+        <a href="https://www.youtube.com/@bhuvanmapswellness" target="_blank" rel="noopener noreferrer" class="hover:text-white">YouTube</a>
+        <a href="https://www.linkedin.com/in/bhuvanmapswellness/" target="_blank" rel="noopener noreferrer" class="hover:text-white">LinkedIn</a>
+        <a href="https://bhuvanmapswellness.medium.com/" target="_blank" rel="noopener noreferrer" class="hover:text-white">Medium</a>
+        <a href="https://substack.com/@bhuvanhl" target="_blank" rel="noopener noreferrer" class="hover:text-white">Substack</a>
+        <a href="https://www.quora.com/profile/Bhuvan-HL-1" target="_blank" rel="noopener noreferrer" class="hover:text-white">Quora</a>
+        <a href="https://www.reddit.com/user/bhuvanmapswellness/" target="_blank" rel="noopener noreferrer" class="hover:text-white">Reddit</a>
       </div>
     </div>
   </footer>
