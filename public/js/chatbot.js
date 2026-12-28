@@ -1219,3 +1219,79 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
     }
   });
 })();
+;(function(){
+  if (window.__BMW_CLEAN_SCROLL_INIT__) return;
+  window.__BMW_CLEAN_SCROLL_INIT__ = true;
+
+  function scrollToSection(id) {
+    if (!id) return false;
+    var el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return true;
+    }
+    return false;
+  }
+
+  document.addEventListener("click", function(e) {
+    var link = e.target.closest("a[href]");
+    if (!link) return;
+    var rawHref = link.getAttribute("href") || "";
+    if (!rawHref || rawHref === "#" || rawHref.indexOf("#") === -1) return;
+    if (link.hasAttribute("download") || link.getAttribute("target") === "_blank") return;
+
+    var hashIdx = rawHref.indexOf("#");
+    var pathPart = rawHref.slice(0, hashIdx);
+    var targetId = rawHref.slice(hashIdx + 1);
+    if (!targetId) return;
+
+    var isHomeTarget = pathPart === "" || pathPart === "/";
+    if (isHomeTarget && (pathPart === "/" || window.location.pathname === "/")) {
+      e.preventDefault();
+      if (window.location.pathname === "/") {
+        scrollToSection(targetId);
+        if (window.location.hash) {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+      } else {
+        try { sessionStorage.setItem("bmw_scroll_to", targetId); } catch (_) {}
+        window.location.href = "/";
+      }
+    } else if (pathPart === "" && document.getElementById(targetId)) {
+      e.preventDefault();
+      scrollToSection(targetId);
+      if (window.location.hash) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+  });
+
+  function handlePendingScroll() {
+    if (window.location.pathname !== "/") return;
+    var pending = null;
+    try {
+      pending = sessionStorage.getItem("bmw_scroll_to");
+      if (pending) sessionStorage.removeItem("bmw_scroll_to");
+    } catch (_) {}
+
+    if (!pending && window.location.hash && window.location.hash.length > 1) {
+      pending = window.location.hash.slice(1);
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    if (!pending) return;
+
+    var attempts = 0;
+    var timer = setInterval(function() {
+      attempts++;
+      if (scrollToSection(pending) || attempts > 30) {
+        clearInterval(timer);
+      }
+    }, 100);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", handlePendingScroll);
+  } else {
+    handlePendingScroll();
+  }
+})();
