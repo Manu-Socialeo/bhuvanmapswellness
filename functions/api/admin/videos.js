@@ -32,6 +32,31 @@ function generateId(prefix = "vid") {
 
 const ALLOWED_MIME = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 
+function extractYouTubeId(raw) {
+  const val = String(raw || "").trim();
+  if (!val) return null;
+  if (/^[A-Za-z0-9_-]{11}$/.test(val)) return val;
+  try {
+    const u = new URL(val);
+    const host = u.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      const id = u.pathname.replace(/^\//, "").split("/")[0];
+      return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      const v = u.searchParams.get("v");
+      if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+      const parts = u.pathname.split("/").filter(Boolean);
+      if (parts.length >= 2 && ["embed", "shorts", "live", "v"].includes(parts[0])) {
+        return /^[A-Za-z0-9_-]{11}$/.test(parts[1]) ? parts[1] : null;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 async function keyExistsInStorage(env, key) {
   if (env?.STORAGE) {
     const head = await env.STORAGE.head(key);
@@ -142,51 +167,69 @@ export async function onRequestPost(context) {
 
 async function attachLessonVideo(request, env, adminUser, body) {
   const lessonId = String(body.lesson_id || "").trim();
+  const youtubeRaw = String(body.youtube_url || body.video_url || "").trim();
   const r2ObjectKey = String(body.r2_object_key || "").trim();
   const mimeType = String(body.mime_type || "video/mp4");
   const fileSize = parseInt(body.file_size_bytes, 10) || 0;
   const duration = parseInt(body.duration_seconds, 10) || 0;
-  const status = ["processing", "ready"].includes(body.status) ? body.status : "processing";
+  const status = ["processing", "ready"].includes(body.status) ? body.status : (youtubeRaw ? "ready" : "processing");
 
   if (!lessonId || !/^[a-zA-Z0-9_-]{3,60}$/.test(lessonId)) {
     return jsonResponse({ success: false, error: "Valid lesson_id is required." }, 400, {}, request);
   }
 
-  if (!r2ObjectKey || !/^lms\/videos\/[A-Za-z0-9._-]{5,200}$/.test(r2ObjectKey)) {
-    return jsonResponse(
-      { success: false, error: "Invalid R2 object key. Upload through the admin video uploader." },
-      400,
-      {},
-      request
-    );
-  }
+  let storageKey = r2ObjectKey;
+  let origFilename = body.original_filename ? String(body.original_filename).slice(0, 255) : null;
 
-  if (!ALLOWED_MIME.has(mimeType)) {
-    return jsonResponse({ success: false, error: "Unsupported video MIME type." }, 400, {}, request);
-  }
+  if (youtubeRaw) {
+    const ytId = extractYouTubeId(youtubeRaw);
+    if (!ytId) {
+      return jsonResponse(
+        { success: false, error: "Invalid YouTube URL or Video ID." },
+        400,
+        {},
+        request
+      );
+    }
+    storageKey = `youtube:${ytId}`;
+    origFilename = `https://www.youtube.com/watch?v=${ytId}`;
+  } else {
+    if (!r2ObjectKey || !/^lms\/videos\/[A-Za-z0-9._-]{5,200}$/.test(r2ObjectKey)) {
+      return jsonResponse(
+        { success: false, error: "Invalid R2 object key. Upload through the admin video uploader or provide a YouTube URL." },
+        400,
+        {},
+        request
+      );
+    }
 
-  const b2Config = getB2Config(env);
-  if (!env?.STORAGE && !b2Config.isConfigured) {
-    return jsonResponse(
-      {
-        success: false,
-        error: "Private video storage is not configured. Enable R2 or Backblaze B2 before attaching videos.",
-        code: "STORAGE_NOT_CONFIGURED",
-      },
-      503,
-      {},
-      request
-    );
-  }
+    if (!ALLOWED_MIME.has(mimeType)) {
+      return jsonResponse({ success: false, error: "Unsupported video MIME type." }, 400, {}, request);
+    }
 
-  const exists = await keyExistsInStorage(env, r2ObjectKey);
-  if (!exists) {
-    return jsonResponse(
-      { success: false, error: "Uploaded object not found in private storage." },
-      404,
-      {},
-      request
-    );
+    const b2Config = getB2Config(env);
+    if (!env?.STORAGE && !b2Config.isConfigured) {
+      return jsonResponse(
+        {
+          success: false,
+          error: "Private video storage is not configured. Enable R2 or Backblaze B2 before attaching uploaded videos.",
+          code: "STORAGE_NOT_CONFIGURED",
+        },
+        503,
+        {},
+        request
+      );
+    }
+
+    const exists = await keyExistsInStorage(env, r2ObjectKey);
+    if (!exists) {
+      return jsonResponse(
+        { success: false, error: "Uploaded object not found in private storage." },
+        404,
+        {},
+        request
+      );
+    }
   }
 
   const lesson = await env.DB.prepare(
@@ -208,9 +251,9 @@ async function attachLessonVideo(request, env, adminUser, body) {
     .bind(
       id,
       lessonId,
-      r2ObjectKey,
-      body.original_filename ? String(body.original_filename).slice(0, 255) : null,
-      mimeType,
+      storageKey,
+      origFilename,
+      youtubeRaw ? "video/mp4" : mimeType,
       fileSize,
       duration,
       status
@@ -229,7 +272,7 @@ async function attachLessonVideo(request, env, adminUser, body) {
   await logAudit(env, adminUser?.email || "admin", "ATTACH_LESSON_VIDEO", "lesson_videos", {
     id,
     lessonId,
-    r2ObjectKey,
+    r2ObjectKey: storageKey,
     status,
   });
 

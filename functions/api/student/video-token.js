@@ -128,6 +128,58 @@ export async function onRequestGet(context) {
       .bind(user.id, lessonId)
       .first();
 
+    const ip = getClientIp(request);
+    if (lesson.r2_object_key.startsWith("youtube:")) {
+      const ytId = lesson.r2_object_key.slice("youtube:".length).trim();
+      if (!/^[A-Za-z0-9_-]{11}$/.test(ytId)) {
+        return jsonResponse(
+          { success: false, error: "Invalid YouTube video reference." },
+          409,
+          {},
+          request
+        );
+      }
+      await lmsAudit(
+        env,
+        user.id,
+        "student",
+        "VIDEO_TOKEN_ISSUED",
+        "lessons",
+        lessonId,
+        { provider: "youtube", youtube_id: ytId },
+        ip
+      );
+      return jsonResponse(
+        {
+          success: true,
+          video_type: "youtube",
+          youtube_id: ytId,
+          embed_url: `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1`,
+          lesson: {
+            id: lesson.id,
+            title: lesson.title,
+            description: lesson.description,
+            duration_seconds:
+              lesson.video_duration_seconds || lesson.duration_seconds || 0,
+            module_title: lesson.module_title,
+            programme_title: lesson.programme_title,
+            programme_slug: lesson.programme_slug,
+            is_free_preview: lesson.is_free_preview === 1,
+            transcript: lesson.transcript || null,
+          },
+          progress: {
+            watch_position_seconds: progress?.watch_position_seconds || 0,
+            watch_percent: progress?.watch_percent || 0,
+            is_completed: progress?.is_completed === 1,
+            completed_at: progress?.completed_at || null,
+          },
+        },
+        200,
+        { "Cache-Control": "no-store, private" },
+        request
+      );
+    }
+
     const videoSecret = getVideoSigningSecret(env);
     const expires = Math.floor(Date.now() / 1000) + 15 * 60;
     const token = await hmacHex(
@@ -139,7 +191,6 @@ export async function onRequestGet(context) {
       lessonId
     )}&user_id=${encodeURIComponent(user.id)}&expires=${expires}&token=${token}`;
 
-    const ip = getClientIp(request);
     await lmsAudit(
       env,
       user.id,
@@ -154,6 +205,7 @@ export async function onRequestGet(context) {
     return jsonResponse(
       {
         success: true,
+        video_type: "stream",
         lesson: {
           id: lesson.id,
           title: lesson.title,

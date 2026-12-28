@@ -1639,6 +1639,7 @@
     function VideoPlayerPage({ lessonId }) {
       const [lesson, setLesson] = useState(null);
       const [videoUrl, setVideoUrl] = useState(null);
+      const [embedUrl, setEmbedUrl] = useState(null);
       const [loading, setLoading] = useState(true);
       const [error, setError] = useState(null);
       const [marking, setMarking] = useState(false);
@@ -1646,12 +1647,14 @@
       const progressTimer = useRef(null);
 
       const fetchLesson = useCallback(async () => {
-        setLoading(true); setError(null);
+        setLoading(true); setError(null); setEmbedUrl(null); setVideoUrl(null);
         try {
           // Get lesson details + video token
           const tokenData = await apiFetch(`/api/student/video-token?lesson_id=${lessonId}`);
           setLesson(tokenData.lesson || tokenData);
-          if (tokenData.playback_url) {
+          if (tokenData.video_type === 'youtube' && tokenData.embed_url) {
+            setEmbedUrl(tokenData.embed_url);
+          } else if (tokenData.playback_url) {
             setVideoUrl(tokenData.playback_url);
           } else if (tokenData.token) {
             setVideoUrl(`/api/secure-video?lesson_id=${encodeURIComponent(lessonId)}&expires=${tokenData.expires}&token=${tokenData.token}`);
@@ -1711,7 +1714,15 @@
 
           // Video player
           React.createElement('div', { className: 'video-container mb-5', onContextMenu: e => e.preventDefault() },
-            videoUrl
+            embedUrl
+              ? React.createElement('iframe', {
+                  src: embedUrl,
+                  title: lesson?.title || 'Yoga Lesson Video',
+                  allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
+                  allowFullScreen: true,
+                  className: 'w-full h-full rounded-xl border-0'
+                })
+              : videoUrl
               ? React.createElement('video', {
                   ref: videoRef,
                   src: videoUrl,

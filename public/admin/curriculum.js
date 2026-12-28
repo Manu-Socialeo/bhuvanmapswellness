@@ -501,22 +501,27 @@ function lessonForm(moduleId, lesson = null) {
 }
 
 function uploadForm(lessonId, container) {
-  if (!curriculum.storageConfigured) {
-    toast('Private video storage is not configured yet. Enable Backblaze B2 or R2 before uploading.', 'error');
-  }
-
   const overlay = openModal(`
     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-      <h3 class="text-base font-bold text-white">Upload Private Video</h3>
+      <h3 class="text-base font-bold text-white">Attach Lesson Video</h3>
       <button data-close class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
     <form class="space-y-4 text-xs">
-      <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[11px] text-slate-400">
-        Videos are stored privately (Backblaze B2 / R2) and streamed only through the authenticated student portal. MP4, WebM or MOV, up to 100 MB per upload.
+      <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-[11px] text-emerald-200">
+        Paste an Unlisted/Private <strong>YouTube URL</strong> (email-gated through the Student Portal) <em>or</em> upload a private MP4/WebM file if R2/B2 storage is configured.
       </div>
       <div>
-        <label class="block font-semibold text-slate-300 mb-1">Video File *</label>
-        <input name="file" type="file" required accept="video/mp4,video/webm,video/quicktime" class="w-full bg-[#151E2E] border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500">
+        <label class="block font-semibold text-slate-300 mb-1">YouTube Video URL or ID</label>
+        <input name="youtube_url" type="text" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." class="w-full bg-[#151E2E] border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500">
+      </div>
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-800"></div>
+        <span class="flex-shrink mx-3 text-[10px] uppercase tracking-widest text-slate-500">or upload file</span>
+        <div class="flex-grow border-t border-slate-800"></div>
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-300 mb-1">Private Video File (R2 / B2)</label>
+        <input name="file" type="file" accept="video/mp4,video/webm,video/quicktime" class="w-full bg-[#151E2E] border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-emerald-500" ${curriculum.storageConfigured ? '' : 'disabled'}>
       </div>
       <div class="grid grid-cols-2 gap-3">
         <div>
@@ -535,11 +540,11 @@ function uploadForm(lessonId, container) {
         <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
           <div data-progress-bar class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
         </div>
-        <p data-progress-label class="text-[10px] text-slate-400 mt-1">Uploadingâ€¦</p>
+        <p data-progress-label class="text-[10px] text-slate-400 mt-1">Uploading…</p>
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" data-close class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-semibold">Cancel</button>
-        <button type="submit" data-submit class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold" ${curriculum.storageConfigured ? '' : 'disabled'}>Upload & Attach</button>
+        <button type="submit" data-submit class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Save & Attach</button>
       </div>
     </form>
   `);
@@ -548,10 +553,10 @@ function uploadForm(lessonId, container) {
   overlay.querySelector('form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.target;
+    const youtubeUrl = String(form.youtube_url.value || '').trim();
     const file = form.file.files?.[0];
-    if (!file) return;
-    if (file.size > 100 * 1024 * 1024) {
-      toast('Video exceeds the 100 MB upload limit.', 'error');
+    if (!youtubeUrl && !file) {
+      toast('Enter a YouTube URL or choose a video file.', 'error');
       return;
     }
 
@@ -560,12 +565,32 @@ function uploadForm(lessonId, container) {
     const progressBar = overlay.querySelector('[data-progress-bar]');
     const progressLabel = overlay.querySelector('[data-progress-label]');
     submit.disabled = true;
-    progressWrap.classList.remove('hidden');
 
     try {
+      if (youtubeUrl) {
+        const attached = await AdminAPI.attachLessonVideo({
+          lesson_id: lessonId,
+          youtube_url: youtubeUrl,
+          duration_seconds: Number(form.duration_seconds.value) || 0,
+          status: form.status.value
+        });
+        if (!attached?.success) {
+          throw new Error(attached?.error || 'Could not attach YouTube video to lesson.');
+        }
+        closeModal();
+        toast('YouTube video attached to lesson.', 'success');
+        reload(document.getElementById("app-view"));
+        return;
+      }
+
+      if (file.size > 100 * 1024 * 1024) {
+        throw new Error('Video exceeds the 100 MB upload limit.');
+      }
+
+      progressWrap.classList.remove('hidden');
       const uploaded = await AdminAPI.uploadWithProgress(file, (percent) => {
         progressBar.style.width = `${percent}%`;
-        progressLabel.textContent = `Uploadingâ€¦ ${percent}%`;
+        progressLabel.textContent = `Uploading… ${percent}%`;
       });
 
       const attached = await AdminAPI.attachLessonVideo({
@@ -586,7 +611,7 @@ function uploadForm(lessonId, container) {
       toast('Video uploaded and attached.', 'success');
       reload(document.getElementById("app-view"));
     } catch (err) {
-      toast(err.message || 'Upload failed.', 'error');
+      toast(err.message || 'Attachment failed.', 'error');
       submit.disabled = false;
     }
   });
