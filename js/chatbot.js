@@ -952,3 +952,270 @@ How may I assist your yogic journey today?`,[{label:"\u23F0 Class Timings & Rout
         <div class="bm-typing-dot"></div>
       </div>
     `,i.messagesContainer.appendChild(e),m()}function x(){s.isTyping=!1;const e=document.getElementById("bm-typing-ind");e&&e.remove(),i.sendBtn.disabled=i.input.value.trim().length===0}function m(){setTimeout(()=>{i.messagesContainer.scrollTop=i.messagesContainer.scrollHeight},50)}function H(e){if(e)if(e.type==="register"){const t=e.plan||"3-month";if(typeof window.openBhuvanRegistration=="function")window.openBhuvanRegistration(t),window.innerWidth<640&&p(!1);else{const n=document.querySelector("#pricing")||document.querySelector("#classes");n?(n.scrollIntoView({behavior:"smooth"}),window.innerWidth<640&&p(!1)):window.location.href="/#pricing"}}else if(e.type==="whatsapp"){const t=encodeURIComponent(e.text||"Hari Om Bhuvan Ji! I would like to know more about the classes.");window.open(`https://wa.me/${l.whatsappNumber}?text=${t}`,"_blank")}else if(e.type==="trigger_query")g(e.query);else if(e.type==="scroll"){const t=document.querySelector(e.target);t?(t.scrollIntoView({behavior:"smooth"}),window.innerWidth<640&&p(!1)):window.location.href=`/${e.target}`}else e.type==="link"&&(window.location.href=e.url)}async function u(){const e=i.input.value.trim();if(!(!e||s.isTyping)){i.input.value="",i.sendBtn.disabled=!0,S(e),I();try{const t=await A(e,s.history);x(),b(t.text,t.actions)}catch{x();const n=y(e);b(n.text,n.actions)}}}function g(e){s.isOpen||p(!0),i.input.value=e,u()}window.BhuvanYogaAI={open:()=>p(!0),close:()=>p(!1),ask:e=>g(e),toggle:()=>p()};function w(){k(),T()}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",w):w()})();
+;(function(){
+  if (window.__BMW_SCHEDULE_MODAL_INIT__) return;
+  window.__BMW_SCHEDULE_MODAL_INIT__ = true;
+
+  var WEEKLY_ASANA = [
+    { day: "Monday", title: "CrossFit & Strength Training", focus: "Functional movements \u2022 Conditioning \u2022 Strength", img: "/images/gallery/bhuvan_gallery_21.webp" },
+    { day: "Tuesday", title: "Shoulders & Chest", focus: "Shoulder mobility \u2022 Chest opening \u2022 Backbends", img: "/images/about_bhuvan_kurta.webp?v=7" },
+    { day: "Wednesday", title: "Core & Inversions", focus: "Core strength \u2022 Stability \u2022 Balance", img: "/images/gallery/bhuvan_gallery_22.webp" },
+    { day: "Thursday", title: "Hip Opening", focus: "Hip mobility \u2022 Deep stretches \u2022 Flexibility", img: "/images/gallery/bhuvan_gallery_26.webp" },
+    { day: "Friday", title: "Legs & Lower Body", focus: "Leg strength \u2022 Glute activation \u2022 Endurance", img: "/images/gallery/bhuvan_gallery_19.webp" }
+  ];
+
+  var BATCHES = [
+    {
+      id: "batch-1",
+      label: "Batch 1",
+      badge: "Batch 01 \u2022 Group Classes \u2022 23 Sessions",
+      time: "5:15 AM \u2013 5:45 AM IST",
+      days: "Monday to Friday",
+      title: "Pranayama",
+      subtitle: "Pranayama Group Class",
+      desc: "Mindful breathing techniques and pranayama practices to develop breath awareness, mental clarity and inner balance.",
+      points: [],
+      plans: [
+        { id: "b1-1m", label: "1 Month", price: "\u20B91,500" },
+        { id: "b1-3m", label: "3 Months", price: "\u20B93,999" }
+      ]
+    },
+    {
+      id: "batch-2",
+      label: "Batch 2",
+      badge: "Batch 02 \u2022 Group Classes \u2022 23 Sessions",
+      time: "5:45 AM \u2013 6:45 AM IST",
+      days: "Monday to Friday",
+      title: "Goal-Oriented Yoga",
+      subtitle: "Beginner-Friendly Yoga Sadhana \u2022 For Beginners & Intermediate (Weight Loss & Weight Gain)",
+      desc: "A holistic blend of Hatha Yoga, Ashtanga Yoga, Vinyasa Yoga, Yin Yoga and strength-training movements, combined with Pranayama. Build strength, flexibility and mobility through structured practice.",
+      points: [],
+      plans: [
+        { id: "b2-1m", label: "1 Month", price: "\u20B92,000" },
+        { id: "b2-3m", label: "3 Months", price: "\u20B95,000" },
+        { id: "b2-6m", label: "6 Months", price: "\u20B98,000" }
+      ]
+    },
+    {
+      id: "batch-3",
+      label: "Batch 3",
+      badge: "Batch 03 \u2022 23 Sessions",
+      time: "11:00 AM \u2013 12:15 PM IST",
+      days: "Monday to Friday",
+      title: "Goal-Oriented Yoga Programme",
+      subtitle: "Holistic Practice \u2022 Hatha, Ashtanga, Vinyasa, Yin & Pranayama",
+      desc: "A structured, holistic blend of Hatha Yoga, Ashtanga Yoga, Vinyasa Yoga, Yin Yoga, strength training and Pranayama. Focus on understanding body mechanics, improving asana alignment, developing strength and enhancing flexibility.",
+      points: [
+        "Inversions: Headstand, Handstand and Forearm Stand",
+        "Deep Flexibility: Pancake Stretch",
+        "Splits: Side Splits and Front Splits",
+        "Backbends: Progressive back-bending practices",
+        "Shoulder Mobility: Shoulder flexion, extension and thoracic opening",
+        "Hip Mobility: Hip-opening practices and squat development"
+      ],
+      plans: [
+        { id: "b3-1m", label: "1 Month", price: "\u20B95,000" },
+        { id: "b3-3m", label: "3 Months", price: "\u20B99,000" },
+        { id: "b3-6m", label: "6 Months", price: "\u20B913,000" }
+      ]
+    },
+    {
+      id: "batch-4",
+      label: "Batch 4",
+      badge: "Batch 04 \u2022 25 Sessions",
+      time: "12:15 PM \u2013 1:15 PM IST",
+      days: "Monday, Wednesday & Friday",
+      title: "One-on-One Personal Yoga Sessions",
+      subtitle: "Holistic Personalised Training \u2022 Hatha, Ashtanga, Vinyasa, Yin & Pranayama",
+      desc: "Individualised yoga training tailored to your body, fitness level and personal goals. Focus on strength, flexibility, mobility, alignment and progressive development through guided one-on-one practice.",
+      points: [],
+      plans: [
+        { id: "b4-1p", label: "1 Month (1 Person)", price: "\u20B910,000" },
+        { id: "b4-2p", label: "Couples / 2 Friends (Both)", price: "\u20B915,000" }
+      ]
+    }
+  ];
+
+  var activeTab = "weekly";
+  var selectedPlans = {
+    "batch-1": "b1-1m",
+    "batch-2": "b2-3m",
+    "batch-3": "b3-1m",
+    "batch-4": "b4-1p"
+  };
+
+  function getSelectedPlan(b) {
+    var pid = selectedPlans[b.id];
+    return b.plans.find(function(p){ return p.id === pid; }) || b.plans[0];
+  }
+
+  function renderScheduleBody(container) {
+    if (activeTab === "weekly") {
+      container.innerHTML =
+        '<div class="space-y-3">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 pb-1">' +
+            '<span class="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5E8C71]">Monday \u2013 Sunday | Weekly Practice Calendar</span>' +
+            '<span class="text-[11px] text-[#5A6D63]">Click Batch 1\u20134 above for timings &amp; pricing</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            WEEKLY_ASANA.map(function(d){
+              return '<div class="rounded-2xl bg-white border border-[#DCE8DD] p-3.5 shadow-xs flex items-center gap-3.5">' +
+                '<img src="' + d.img + '" alt="' + d.title + '" loading="lazy" class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-xl object-cover flex-shrink-0 border border-[#E2ECE5]" />' +
+                '<div class="min-w-0">' +
+                  '<div class="text-[10px] font-bold uppercase tracking-widest text-[#5E8C71] mb-0.5">' + d.day + '</div>' +
+                  '<h3 class="font-serif text-base sm:text-lg font-semibold text-[#122A1E] leading-snug">' + d.title + '</h3>' +
+                  '<p class="text-xs text-[#5A6D63] mt-0.5 leading-snug">' + d.focus + '</p>' +
+                '</div>' +
+              '</div>';
+            }).join("") +
+            '<div class="rounded-2xl bg-[#EAF1E9] border border-[#C2DDD0] p-4 shadow-xs sm:col-span-2">' +
+              '<div class="text-[10px] font-bold uppercase tracking-widest text-[#2C4E3A] mb-1">Saturday &amp; Sunday</div>' +
+              '<h3 class="font-serif text-lg font-semibold text-[#122A1E] mb-2">Self-Practice &amp; Group Activities</h3>' +
+              '<ul class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-[#3C5747]">' +
+                '<li class="flex items-start gap-1.5"><span>\u2022</span><span>Watch and practise using pre-recorded yoga videos.</span></li>' +
+                '<li class="flex items-start gap-1.5"><span>\u2022</span><span>Follow the activities or practices discussed in the group.</span></li>' +
+                '<li class="flex items-start gap-1.5"><span>\u2022</span><span>Complete the assigned practice at your own pace.</span></li>' +
+                '<li class="flex items-start gap-1.5"><span>\u2022</span><span>Focus on consistency and self-discipline.</span></li>' +
+              '</ul>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var b = BATCHES.find(function(item){ return item.id === activeTab; }) || BATCHES[0];
+    var activePlan = getSelectedPlan(b);
+    var pointsHtml = b.points.length
+      ? '<div class="mt-4 pt-4 border-t border-[#DCE8DD]">' +
+          '<p class="text-[11px] font-bold uppercase tracking-wider text-[#2C4E3A] mb-2.5">Focused Practice Towards Achieving:</p>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+            b.points.map(function(pt){
+              var parts = pt.split(":");
+              return '<div class="bg-[#F4F7F2] rounded-xl px-3 py-2 text-xs text-[#2C4E3A]"><strong>' + parts[0] + ':</strong>' + (parts[1] || '') + '</div>';
+            }).join("") +
+          '</div>' +
+        '</div>'
+      : '';
+
+    var plansHtml =
+      '<div class="mt-4 pt-4 border-t border-[#DCE8DD]">' +
+        '<p class="text-[11px] font-bold uppercase tracking-wider text-[#2C4E3A] mb-2.5">Select Payment Option:</p>' +
+        '<div class="flex flex-wrap gap-2">' +
+          b.plans.map(function(pl){
+            var sel = pl.id === activePlan.id;
+            return '<button type="button" data-select-plan="' + pl.id + '" class="' + (
+              sel
+                ? 'px-3.5 py-2 rounded-xl bg-[#162E21] text-white text-xs font-semibold shadow-sm transition cursor-pointer'
+                : 'px-3.5 py-2 rounded-xl bg-[#F4F7F2] hover:bg-[#EAF1E9] text-[#162E21] border border-[#C2DDD0] text-xs font-semibold transition cursor-pointer'
+            ) + '">' + pl.label + ' \u2022 ' + pl.price + '</button>';
+          }).join("") +
+        '</div>' +
+      '</div>';
+
+    var joinUrl = "https://wa.me/916364215251?text=" + encodeURIComponent("Hari Om Bhuvan Ji! I would like to join " + b.label + " (" + b.title + ", " + b.time + ") - Plan: " + activePlan.label + " (" + activePlan.price + ").");
+
+    container.innerHTML =
+      '<div class="rounded-2xl bg-white border border-[#DCE8DD] p-5 sm:p-6 shadow-xs">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+          '<span class="px-3 py-1 rounded-full bg-[#162E21] text-[#C2DDD0] text-[10px] font-bold tracking-wider uppercase">' + b.badge + '</span>' +
+          '<span class="text-xs font-semibold text-[#2C4E3A]">' + b.time + ' &bull; ' + b.days + '</span>' +
+        '</div>' +
+        '<h3 class="font-serif text-xl sm:text-2xl font-semibold text-[#122A1E] uppercase tracking-wide">' + b.title + '</h3>' +
+        (b.subtitle ? '<p class="text-xs font-semibold text-[#5E8C71] mt-1">' + b.subtitle + '</p>' : '') +
+        '<p class="text-[#5A6D63] text-xs sm:text-sm leading-relaxed mt-3">' + b.desc + '</p>' +
+        pointsHtml +
+        plansHtml +
+        '<div class="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#DCE8DD]">' +
+          '<div><span class="text-[11px] uppercase tracking-wider text-[#5A6D63] block">Selected Plan</span><strong class="text-base font-bold text-[#122A1E]">' + activePlan.label + ' \u2014 ' + activePlan.price + '</strong></div>' +
+          '<a href="' + joinUrl + '" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-[#162E21] hover:bg-[#2C4E3A] text-white text-xs font-semibold shadow-sm transition">Join ' + b.label + ' (' + activePlan.price + ') &rarr;</a>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function updateTabs(modal) {
+    modal.querySelectorAll("[data-batch-tab]").forEach(function(btn) {
+      var isActive = btn.getAttribute("data-batch-tab") === activeTab;
+      btn.className = isActive
+        ? "px-4 py-2 rounded-full bg-[#162E21] text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+        : "px-4 py-2 rounded-full bg-white hover:bg-[#EAF1E9] text-[#162E21] border border-[#C2DDD0] text-xs font-semibold transition cursor-pointer";
+    });
+  }
+
+  function ensureScheduleModal() {
+    var existing = document.getElementById("bmw-schedule-modal");
+    if (existing) return existing;
+    var modal = document.createElement("div");
+    modal.id = "bmw-schedule-modal";
+    modal.className = "fixed inset-0 z-[9999] hidden items-center justify-center bg-[#122A1E]/75 backdrop-blur-sm p-4 overflow-y-auto";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Weekly Yoga Class Schedule");
+    modal.innerHTML = [
+      '<div class="relative w-full max-w-3xl bg-[#FAFAF7] text-[#122A1E] rounded-3xl border border-[#C2DDD0] shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col">',
+        '<div class="bg-[#162E21] text-[#FAFAF7] px-6 py-5 flex items-start justify-between gap-4 border-b border-[#2C4E3A]">',
+          '<div>',
+            '<div class="flex items-center gap-2 text-[11px] font-sans font-bold tracking-[0.18em] text-[#C2DDD0] uppercase">',
+              '<span class="w-4 h-[1.5px] bg-[#C2DDD0] inline-block"></span>',
+              '<span>Monday \u2013 Sunday &bull; All Live Timings in IST</span>',
+            '</div>',
+            '<h2 class="font-serif text-2xl sm:text-3xl font-medium tracking-wide uppercase mt-1">Weekly Yoga Schedule</h2>',
+          '</div>',
+          '<button type="button" id="bmw-schedule-close" aria-label="Close Schedule" class="p-2 rounded-full bg-[#2C4E3A] hover:bg-[#3A634B] text-[#FAFAF7] transition cursor-pointer flex-shrink-0">',
+            '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>',
+          '</button>',
+        '</div>',
+        '<div class="px-5 sm:px-6 pt-4 pb-3 bg-[#F4F7F2] border-b border-[#DCE8DD] flex flex-wrap items-center gap-2">',
+          '<button type="button" data-batch-tab="weekly">Weekly Asana</button>',
+          BATCHES.map(function(b){
+            return '<button type="button" data-batch-tab="' + b.id + '">' + b.label + '</button>';
+          }).join(""),
+        '</div>',
+        '<div id="bmw-schedule-body" class="p-5 sm:p-6 overflow-y-auto font-sans"></div>',
+        '<div class="bg-[#F4F7F2] px-6 py-3.5 border-t border-[#DCE8DD] flex flex-wrap items-center justify-between gap-3">',
+          '<span class="text-xs text-[#5A6D63]">Holistic Practice: Hatha, Ashtanga, Vinyasa, Yin &amp; Pranayama</span>',
+          '<a href="https://wa.me/916364215251?text=Hari%20Om%20Bhuvan%20Ji!%20I%20would%20like%20help%20choosing%20a%20batch." target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full border border-[#2C4E3A] text-[#162E21] hover:bg-[#EAF1E9] text-xs font-semibold transition">WhatsApp Support</a>',
+        '</div>',
+      '</div>'
+    ].join("");
+    document.body.appendChild(modal);
+
+    modal.addEventListener("click", function(e) {
+      var tab = e.target.closest("[data-batch-tab]");
+      if (tab) {
+        activeTab = tab.getAttribute("data-batch-tab");
+        renderScheduleBody(modal.querySelector("#bmw-schedule-body"));
+        updateTabs(modal);
+        return;
+      }
+      var planBtn = e.target.closest("[data-select-plan]");
+      if (planBtn) {
+        selectedPlans[activeTab] = planBtn.getAttribute("data-select-plan");
+        renderScheduleBody(modal.querySelector("#bmw-schedule-body"));
+        return;
+      }
+      if (e.target === modal || e.target.closest("#bmw-schedule-close")) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    });
+    renderScheduleBody(modal.querySelector("#bmw-schedule-body"));
+    updateTabs(modal);
+    return modal;
+  }
+
+  window.openScheduleModal = function() {
+    var modal = ensureScheduleModal();
+    renderScheduleBody(modal.querySelector("#bmw-schedule-body"));
+    updateTabs(modal);
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  };
+
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-open-schedule]");
+    if (btn) {
+      e.preventDefault();
+      window.openScheduleModal();
+    }
+  });
+})();
