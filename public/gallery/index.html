@@ -242,10 +242,11 @@
       <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-[13px] font-medium text-forest-900 tracking-wider">
         <a href="/#about" class="hover:text-sage-600 transition">About Us</a>
         <a href="/classes/" class="hover:text-sage-600 transition">Classes</a>
-        <a href="/gallery/" class="hover:text-sage-600 transition">Gallery</a>
         <a href="/blogs/" class="hover:text-sage-600 transition">Blogs</a>
         <a 
-          href="/#lms" 
+          href="/portal/" 
+          target="_blank" 
+          rel="noopener noreferrer" 
           id="btn-nav-lms"
           role="button"
           aria-label="LMS Video Vault"
@@ -254,6 +255,7 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           <span>LMS</span>
         </a>
+        <a href="/gallery/" class="hover:text-sage-600 transition">Gallery</a>
         <a href="/#testimonials" class="hover:text-sage-600 transition">Testimonials</a>
         <a href="/#contact" class="hover:text-sage-600 transition">Contact</a>
       </nav>
@@ -298,12 +300,12 @@
     <div id="bm-mobile-drawer" class="hidden lg:hidden bg-[#F4F7F2] border-b border-sage-300 px-6 py-5 space-y-3 shadow-md animate-fadeIn">
       <a href="/#about" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">About Us</a>
       <a href="/classes/" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Classes</a>
-      <a href="/gallery/" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Gallery</a>
-        <a href="/blogs/" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Blogs</a>
-      <a href="/#lms" class="flex items-center gap-2 py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">
+      <a href="/blogs/" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Blogs</a>
+      <a href="/portal/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <span>LMS Portal</span>
       </a>
+      <a href="/gallery/" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Gallery</a>
       <a href="/#testimonials" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Testimonials</a>
       <a href="/#contact" class="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Contact</a>
       <div class="pt-2 border-t border-sage-200">
@@ -841,8 +843,8 @@
               <span class="tabular-nums tracking-tight" id="mysore-live-time">Live IST</span>
             </div>
             <div class="flex items-center gap-1.5 text-xs font-bold text-forest-900">
-              <span class="text-sm" id="mysore-weather-icon">🌤️</span>
-              <span id="mysore-weather-temp">24°C</span>
+              <span class="text-sm" id="mysore-weather-icon">\uD83C\uDF24\uFE0F</span>
+              <span id="mysore-weather-temp">24\u00B0C</span>
             </div>
           </div>
           <div class="text-[10px] text-sage-600 font-light flex items-center justify-between pt-0.5 border-t border-sage-200/40">
@@ -926,18 +928,18 @@
           var iconEl = document.getElementById('mysore-weather-icon');
           var condEl = document.getElementById('mysore-weather-condition');
           var humEl = document.getElementById('mysore-weather-humidity');
-          if (tempEl) tempEl.textContent = Math.round(c.temperature_2m) + '°C';
+          if (tempEl) tempEl.textContent = Math.round(c.temperature_2m) + '\u00B0C';
           if (humEl) humEl.textContent = c.relative_humidity_2m + '% humidity';
           var isDay = c.is_day === 1;
           var code = c.weather_code;
           var cond = 'Serene & Calm';
-          var ic = isDay ? '☀️' : '🌙';
-          if (code === 0) { cond = isDay ? 'Clear Sky' : 'Clear Night'; ic = isDay ? '☀️' : '🌙'; }
-          else if (code <= 3) { cond = 'Partly Cloudy'; ic = isDay ? '🌤️' : '☁️'; }
-          else if (code <= 48) { cond = 'Gentle Mist'; ic = '🌫️'; }
-          else if (code <= 67) { cond = 'Light Rain'; ic = '🌧️'; }
-          else if (code <= 82) { cond = 'Passing Showers'; ic = '🌦️'; }
-          else if (code >= 95) { cond = 'Thunderstorm'; ic = '⛈️'; }
+          var ic = isDay ? '\u2600\uFE0F' : '\uD83C\uDF19';
+          if (code === 0) { cond = isDay ? 'Clear Sky' : 'Clear Night'; ic = isDay ? '\u2600\uFE0F' : '\uD83C\uDF19'; }
+          else if (code <= 3) { cond = 'Partly Cloudy'; ic = isDay ? '\uD83C\uDF24\uFE0F' : '\u2601\uFE0F'; }
+          else if (code <= 48) { cond = 'Gentle Mist'; ic = '\uD83C\uDF2B\uFE0F'; }
+          else if (code <= 67) { cond = 'Light Rain'; ic = '\uD83C\uDF27\uFE0F'; }
+          else if (code <= 82) { cond = 'Passing Showers'; ic = '\uD83C\uDF26\uFE0F'; }
+          else if (code >= 95) { cond = 'Thunderstorm'; ic = '\u26C8\uFE0F'; }
           if (iconEl) iconEl.textContent = ic;
           if (condEl) condEl.textContent = cond;
         }).catch(function(){});

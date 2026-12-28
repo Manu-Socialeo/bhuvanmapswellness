@@ -45,9 +45,10 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
             <a href="/#about" className={`hover:text-sage-600 transition ${activePage === 'about' ? 'text-sage-700 font-semibold' : ''}`}>About Us</a>
             <a href="/classes/" className={`hover:text-sage-600 transition ${activePage === 'classes' ? 'text-sage-700 font-semibold' : ''}`}>Classes</a>
             <a href="/blogs/" className={`hover:text-sage-600 transition ${activePage === 'blogs' ? 'text-sage-700 font-semibold' : ''}`}>Blogs</a>
-            <a href="/gallery/" className={`hover:text-sage-600 transition ${activePage === 'gallery' ? 'text-sage-700 font-semibold' : ''}`}>Gallery</a>
             <a 
-              href="/#lms" 
+              href="/portal/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
               id="btn-nav-lms"
               role="button"
               aria-label="LMS Video Vault"
@@ -56,6 +57,7 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
               <span>LMS</span>
             </a>
+            <a href="/gallery/" className={`hover:text-sage-600 transition ${activePage === 'gallery' ? 'text-sage-700 font-semibold' : ''}`}>Gallery</a>
             <a href="/#testimonials" className="hover:text-sage-600 transition">Testimonials</a>
             <a href="/#contact" className="hover:text-sage-600 transition">Contact</a>
           </nav>
@@ -105,8 +107,8 @@ window.BhuvanNavbar = function BhuvanNavbar({ onOpenRegister, activePage = "home
             <a href="/#about" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">About Us</a>
             <a href="/classes/" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Classes</a>
             <a href="/blogs/" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Blogs</a>
+            <a href="/portal/" target="_blank" rel="noopener noreferrer" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">LMS Vault</a>
             <a href="/gallery/" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Gallery</a>
-            <a href="/#lms" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">LMS Vault</a>
             <a href="/#testimonials" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Testimonials</a>
             <a href="/#contact" onClick={() => setMobileMenuOpen(false)} className="block py-1 text-sm font-medium text-forest-900 hover:text-sage-600 transition">Contact</a>
             

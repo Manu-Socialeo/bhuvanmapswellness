@@ -18,9 +18,9 @@ window.BhuvanFooter = function BhuvanFooter() {
   });
 
   const [weather, setWeather] = React.useState({
-    temp: '24°C',
+    temp: '24\u00B0C',
     condition: 'Serene & Calm',
-    icon: '🌤️',
+    icon: '\uD83C\uDF24\uFE0F',
     humidity: 60
   });
 
@@ -48,14 +48,14 @@ window.BhuvanFooter = function BhuvanFooter() {
           const isDay = curr.is_day === 1;
           const code = curr.weather_code;
           let cond = 'Serene & Calm';
-          let ic = isDay ? '☀️' : '🌙';
-          if (code === 0) { cond = isDay ? 'Clear Sky' : 'Clear Night'; ic = isDay ? '☀️' : '🌙'; }
-          else if (code <= 3) { cond = 'Partly Cloudy'; ic = isDay ? '🌤️' : '☁️'; }
-          else if (code <= 48) { cond = 'Gentle Mist'; ic = '🌫️'; }
-          else if (code <= 67) { cond = 'Light Rain'; ic = '🌧️'; }
-          else if (code <= 82) { cond = 'Passing Showers'; ic = '🌦️'; }
-          else if (code >= 95) { cond = 'Thunderstorm'; ic = '⛈️'; }
-          setWeather({ temp: `${t}°C`, condition: cond, icon: ic, humidity: curr.relative_humidity_2m });
+          let ic = isDay ? '\u2600\uFE0F' : '\uD83C\uDF19';
+          if (code === 0) { cond = isDay ? 'Clear Sky' : 'Clear Night'; ic = isDay ? '\u2600\uFE0F' : '\uD83C\uDF19'; }
+          else if (code <= 3) { cond = 'Partly Cloudy'; ic = isDay ? '\uD83C\uDF24\uFE0F' : '\u2601\uFE0F'; }
+          else if (code <= 48) { cond = 'Gentle Mist'; ic = '\uD83C\uDF2B\uFE0F'; }
+          else if (code <= 67) { cond = 'Light Rain'; ic = '\uD83C\uDF27\uFE0F'; }
+          else if (code <= 82) { cond = 'Passing Showers'; ic = '\uD83C\uDF26\uFE0F'; }
+          else if (code >= 95) { cond = 'Thunderstorm'; ic = '\u26C8\uFE0F'; }
+          setWeather({ temp: `${t}\u00B0C`, condition: cond, icon: ic, humidity: curr.relative_humidity_2m });
         }
       } catch (err) {}
     };
